@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { LinkSimple, ArrowUpRight } from "@phosphor-icons/react";
+import { LinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Shell, Intro } from "./Shell";
 import Availability, { defaults } from "./Availability";
+import Calls, { Reminder, useCalls } from "./Calls";
 import Modal from "../Modal";
 export default function Bookings() {
+  const model = useCalls();
   const [page, route] = useState("intro"),
     [saved, store] = useState(defaults),
     [data, set] = useState(defaults),
@@ -83,12 +86,15 @@ export default function Bookings() {
   }
   return (
     <Shell navigate={navigate} toast={toast}>
+      <Reminder model={model} />
       {page === "intro" ? (
         <Intro setup={() => navigate("availability")} />
       ) : page === "calls" ? (
-        <button onClick={() => navigate("availability")}>
-          Manage availability & Pricing
-        </button>
+        <Calls
+          model={model}
+          manage={() => navigate("availability")}
+          toast={toast}
+        />
       ) : (
         <fieldset
           disabled={saving}

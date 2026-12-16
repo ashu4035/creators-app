@@ -1,0 +1,557 @@
+import { useEffect, useState } from "react";
+import { Calendar } from "@phosphor-icons/react/dist/csr/Calendar";
+import { Clock } from "@phosphor-icons/react/dist/csr/Clock";
+import { VideoCamera } from "@phosphor-icons/react/dist/csr/VideoCamera";
+import { Phone } from "@phosphor-icons/react/dist/csr/Phone";
+import { ChartLineUp } from "@phosphor-icons/react/dist/csr/ChartLineUp";
+import { Broadcast } from "@phosphor-icons/react/dist/csr/Broadcast";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { DotsThree } from "@phosphor-icons/react/dist/csr/DotsThree";
+import { Sparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { Users } from "@phosphor-icons/react/dist/csr/Users";
+import Modal from "../Modal";
+import "./calls.css";
+const fixtures = [
+  [
+    "Priya Sharma",
+    "Thu",
+    8,
+    "4:00 – 4:30 PM",
+    "priya.wellness",
+    "First-time booking",
+    22,
+    "Excited to chat about my wellness routine — first time booking! I’d love tips on building a morning habit.",
+  ],
+  [
+    "Rohan Mehta",
+    "Fri",
+    9,
+    "11:00 – 11:15 AM",
+    "rohan.lifts",
+    "Booked 2 calls before",
+    40,
+    "Can we talk about my training schedule?",
+  ],
+  ["Kabir Singh", "Today", 5, "4:00 – 4:30 PM"],
+  ["Ananya Rao", "Wed", 7, "6:00 – 6:15 PM"],
+  ["Meera Iyer", "Sat", 10, "12:00 – 12:30 PM"],
+];
+const calls = fixtures.map(
+  ([name, day, date, time, handle, history, expiry, message], id) => ({
+    id,
+    name,
+    first: name.split(" ")[0],
+    day,
+    date,
+    time,
+    handle,
+    history,
+    expiry,
+    message,
+    when: day + ", Oct " + date + " · " + time,
+    kind: id % 2 ? "Voice · 15 min" : "Video · 30 min",
+    price: id % 2 ? "₹800" : "₹1,500",
+  }),
+);
+export function useCalls() {
+  const [records, set] = useState({}),
+    [phase, stage] = useState("later"),
+    [notice, alert] = useState(false),
+    [lobby, join] = useState(false);
+  useEffect(() => {
+    set(JSON.parse(localStorage.getItem("requests") || "{}"));
+    const mode = new URLSearchParams(location.search).get("call");
+    if (["soon", "live"].includes(mode)) {
+      stage(mode);
+      alert(true);
+    }
+    const timers = [
+      setTimeout(
+        () => {
+          stage("soon");
+          alert(true);
+        },
+        mode === "soon" ? 0 : 125 * 60000,
+      ),
+      setTimeout(
+        () => {
+          stage("live");
+          alert(true);
+        },
+        mode === "soon" ? 600000 : 135 * 60000,
+      ),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  function update(changes) {
+    let next = { ...records, ...changes };
+    localStorage.setItem("requests", JSON.stringify(next));
+    set(next);
+  }
+  return { records, update, phase, notice, alert, lobby, join };
+}
+export function Reminder({ model }) {
+  const { phase, notice, alert, lobby, join, records } = model,
+    live = phase === "live";
+  if (records[2]?.status === "cancelled") return null;
+  if (lobby)
+    return (
+      <Modal label="Call lobby" close={() => join(false)}>
+        <h2>Kabir Singh · Video · 30 min</h2>
+        <div className="lobby">K</div>
+        <p>Demo lobby · Camera and microphone are off.</p>
+        <button className="btn" onClick={() => join(false)}>
+          Leave lobby
+        </button>
+      </Modal>
+    );
+  if (!notice) return null;
+  return (
+    <section className="panel stack reminder">
+      <div className="between">
+        <small className={live ? "error" : ""}>
+          {live ? "● LIVE NOW" : "STARTS IN 10 MIN"}
+        </small>
+        <button onClick={() => alert(false)}>✕</button>
+      </div>
+      <h3>
+        {live
+          ? "Kabir is waiting — your call has started"
+          : "Your call with Kabir is coming up"}
+      </h3>
+      <p>Kabir Singh · Video · 30 min</p>
+      <div className="row">
+        <button
+          className="btn light"
+          onClick={() => {
+            alert(false);
+            if (!live) setTimeout(() => alert(true), 300000);
+          }}
+        >
+          {live ? "Dismiss" : "Remind me in 5 min"}
+        </button>
+        <button
+          className={"btn " + (live ? "red" : "")}
+          onClick={() => {
+            alert(false);
+            join(true);
+          }}
+        >
+          {live ? "Join now" : "Open lobby"}
+        </button>
+      </div>
+    </section>
+  );
+}
+function Decline({ call, close, confirm }) {
+  const reasons = [
+    "I’m not available then",
+    "Not something I offer",
+    "Fully booked this week",
+    "Other",
+  ];
+  const [reason, select] = useState(reasons[0]),
+    [message, write] = useState(""),
+    [link, share] = useState(true);
+  const { first, when, kind, price } = call;
+  return (
+    <Modal className="wide decline" label="Decline request" close={close}>
+      <div className="between">
+        <h2>Decline {first}’s request?</h2>
+        <button onClick={close}>✕</button>
+      </div>
+      <p>
+        {when} · {kind} · {price}
+      </p>
+      <b>Reason</b>
+      <div className="row choices">
+        {reasons.map((x) => (
+          <button
+            key={x}
+            className={"btn " + (reason === x ? "" : "light")}
+            onClick={() => select(x)}
+          >
+            {x}
+          </button>
+        ))}
+      </div>
+      <label htmlFor="message">
+        Message for {first} <small>(optional)</small>
+      </label>
+      <p>{first} will see this. A short note on why helps.</p>
+      <textarea
+        id="message"
+        maxLength={300}
+        placeholder={
+          "e.g. “So sorry " +
+          first +
+          ", I’m travelling that day — would love to chat another time!”"
+        }
+        rows={3}
+        value={message}
+        onChange={(e) => write(e.target.value)}
+      />
+      <small style={{ textAlign: "right" }}>{message.length} / 300</small>
+      <label className="row">
+        <input
+          type="checkbox"
+          checked={link}
+          onChange={(e) => share(e.target.checked)}
+        />
+        <span>
+          Send my booking link so {first} can pick another time
+          <p>They’ll see your open times for the next 30 days.</p>
+        </span>
+      </label>
+      <div className="note">
+        {first} gets {price} back automatically. The slot opens up for others.
+      </div>
+      <div className="row end">
+        <button className="btn light" onClick={close}>
+          Cancel
+        </button>
+        <button
+          className="btn red"
+          onClick={() => confirm({ reason, message, link })}
+        >
+          Decline request
+        </button>
+      </div>
+    </Modal>
+  );
+}
+function avatar(c) {
+  return <img width="24" height="24" alt="" src={"/fan" + c.id + ".webp"} />;
+}
+export default function Calls({ model, manage, toast }) {
+  const { records, update, phase, join, alert } = model;
+  const [modal, open] = useState(""),
+    [current, select] = useState(calls[0]),
+    [menu, toggle] = useState(null);
+  const pending = calls.filter((c) => c.expiry && !records[c.id]),
+    upcoming = calls
+      .filter(
+        (c) =>
+          (!c.expiry && !records[c.id]) || records[c.id]?.status === "accepted",
+      )
+      .sort((a, b) => a.date - b.date);
+  const close = () => open(""),
+    live = phase === "live",
+    ready = phase !== "later",
+    next = upcoming[0];
+  function act(c, status, extra) {
+    update({ [c.id]: { status, ...extra } });
+    close();
+    toast(
+      status === "accepted"
+        ? "Request accepted · " + c.name
+        : "Request declined · " + c.first + " is refunded " + c.price,
+    );
+  }
+  function details(c) {
+    select(c);
+    open("details");
+  }
+  function actions(c) {
+    return (
+      <div className="row">
+        <button
+          className="btn light"
+          onClick={() => {
+            select(c);
+            open("decline");
+          }}
+        >
+          Decline
+        </button>
+        <button className="btn" onClick={() => act(c, "accepted")}>
+          Accept
+        </button>
+      </div>
+    );
+  }
+  function enter() {
+    alert(false);
+    join(true);
+  }
+  return (
+    <div className="calls">
+      <header className="between">
+        <div>
+          <h1>Bookings</h1>
+          <p>
+            Manage 1:1 call requests from fans and brands, and your upcoming
+            calls.
+          </p>
+        </div>
+        <button className="btn light" onClick={manage}>
+          <Calendar size={16} />
+          Manage availability & Pricing
+        </button>
+      </header>
+      <div className="stats">
+        {[Broadcast, VideoCamera, Phone, Users].map((Icon, i) => (
+          <section className="panel" key={i}>
+            <div className="row">
+              <Icon size={20} />
+              <div>
+                Total{" "}
+                {["live streams", "video calls", "audio calls", "bookings"][i]}
+                <h3>1,000</h3>
+              </div>
+            </div>
+            <span>
+              <ArrowUpRight /> +12 from last week
+            </span>
+          </section>
+        ))}
+      </div>
+      <div className="split">
+        <div className="stack">
+          <button className="past" onClick={() => open("past")}>
+            Past calls <CaretRight />
+          </button>
+          <div className="between">
+            <b className="eyebrow">NEEDS YOUR RESPONSE　{pending.length}</b>
+            <small>
+              Unanswered requests expire after 48h, or 2h before the call
+            </small>
+          </div>
+          {pending.map((c) => (
+            <section className="panel request stack" key={c.id}>
+              <div className="between">
+                <div className="row">
+                  {avatar(c)}
+                  <div>
+                    <div className="row">
+                      <h3>{c.name}</h3>
+                      <span className="pill">{c.kind}</span>
+                    </div>
+                    <p>
+                      @{c.handle} · {c.history}
+                    </p>
+                  </div>
+                </div>
+                <div className="price">
+                  <h3>{c.price}</h3>
+                  <span className="pill">Respond in {c.expiry}h</span>
+                </div>
+              </div>
+              <div>
+                <Calendar />　{c.when}
+              </div>
+              {c.id === 0 && (
+                <span className="pill">
+                  <Clock /> 1 other request for this time · the first one you
+                  accept gets the slot
+                </span>
+              )}
+              <div className="between">
+                <button onClick={() => details(c)}>
+                  View details <CaretRight />
+                </button>
+                {actions(c)}
+              </div>
+            </section>
+          ))}
+          {!pending.length && <p>No pending requests.</p>}
+          <b className="eyebrow">UPCOMING　{upcoming.length}</b>
+          <section className="panel upcoming">
+            {upcoming.map((c) => (
+              <div className="row call" key={c.id}>
+                <b className="date">
+                  {c.day}
+                  <strong>{c.date}</strong>
+                </b>
+                {avatar(c)}
+                <div>
+                  <b>{c.name}</b>
+                  <p>
+                    {c.id % 2 ? <Phone /> : <VideoCamera />} {c.time} · {c.kind}{" "}
+                    · {c.price}
+                  </p>
+                </div>
+                <div className="row more">
+                  {c.id === 2 && ready ? (
+                    <button
+                      className={"btn " + (live ? "red" : "")}
+                      onClick={enter}
+                    >
+                      {live ? "Join now" : "Join"}
+                    </button>
+                  ) : (
+                    <button onClick={() => details(c)}>
+                      {c.id === 2 ? "Starts in 2h 15m" : "Details"}
+                    </button>
+                  )}
+                  <button
+                    aria-label={"More for " + c.name}
+                    onClick={() => toggle(menu === c.id ? null : c.id)}
+                  >
+                    <DotsThree size={20} />
+                  </button>
+                  {menu === c.id && (
+                    <button
+                      className="btn red cancelAll"
+                      onClick={() => {
+                        toggle(null);
+                        open("cancel");
+                      }}
+                    >
+                      Cancel all upcoming calls
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+            {!next && <p className="note">No upcoming calls.</p>}
+          </section>
+        </div>
+        <div className="stack">
+          {next && (
+            <section className="panel stack next">
+              <div className="between">
+                Next call
+                <span>
+                  {next.id === 2
+                    ? ready
+                      ? live
+                        ? "Started 2 min ago"
+                        : "in 10 min"
+                      : "in 2h 15m"
+                    : next.day}
+                </span>
+              </div>
+              <div className="row">
+                <b className="avatar">{next.first[0]}</b>
+                <div>
+                  <h3>{next.name}</h3>
+                  <p>
+                    {next.day} · {next.time.split(" –")[0]}{" "}
+                    {next.time.slice(-2)} · {next.kind}
+                  </p>
+                </div>
+              </div>
+              <button
+                className={"btn " + (live ? "red" : "light")}
+                disabled={next.id !== 2 || !ready}
+                onClick={enter}
+              >
+                {next.id !== 2
+                  ? "Not open yet"
+                  : ready
+                    ? live
+                      ? "Join now"
+                      : "Join call"
+                    : "Opens at 3:50 PM"}
+              </button>
+              <small>
+                {ready
+                  ? "Check your camera and mic in the lobby before Kabir joins."
+                  : "You can join 10 minutes before the call."}
+              </small>
+            </section>
+          )}
+          <div className="panel row ai">
+            <Sparkle />
+            Your AI agent spoke with 2 brands — Zomato and Lenskart
+            <button onClick={() => open("brands")}>
+              View all <CaretRight />
+            </button>
+          </div>
+        </div>
+      </div>
+      {modal === "details" && (
+        <Modal label="Call details" className="drawer" close={close}>
+          <div className="between">
+            <h2>{current.name}</h2>
+            <button aria-label="Close" onClick={close}>
+              ✕
+            </button>
+          </div>
+          {current.handle && <p>@{current.handle} · Fan since Aug 2026</p>}
+          <small>{current.history}</small>
+          {[
+            ["Call", current.kind],
+            ["When", current.when + " IST"],
+            ["Payment", current.price + " paid"],
+          ].map(([key, text]) => (
+            <div key={key}>
+              <p>{key}</p>
+              <b>{text}</b>
+            </div>
+          ))}
+          {pending.includes(current) && (
+            <>
+              <p>
+                Held safely until you accept. Refunded to {current.first}{" "}
+                automatically if you decline.
+              </p>
+              <div className="note">
+                Message from {current.first}
+                <p>“{current.message}”</p>
+              </div>
+              {actions(current)}
+            </>
+          )}
+        </Modal>
+      )}
+      {modal === "decline" && (
+        <Decline
+          call={current}
+          close={close}
+          confirm={(extra) => act(current, "declined", extra)}
+        />
+      )}
+      {modal === "cancel" && (
+        <Modal label="Cancel upcoming calls" close={close}>
+          <h2>Cancel all upcoming calls?</h2>
+          <p>
+            This will remove all {upcoming.length} scheduled calls from
+            Upcoming.
+          </p>
+          <button
+            className="btn red"
+            onClick={() => {
+              update(
+                Object.fromEntries(
+                  upcoming.map((c) => [c.id, { status: "cancelled" }]),
+                ),
+              );
+              close();
+              toast("Upcoming calls cancelled");
+            }}
+          >
+            Cancel all upcoming calls
+          </button>
+          <button onClick={close}>Keep calls</button>
+        </Modal>
+      )}
+      {["past", "brands"].includes(modal) && (
+        <Modal label="Call history" close={close}>
+          {modal === "brands" ? (
+            <>
+              <h2>Brand calls</h2>Zomato · Lenskart
+            </>
+          ) : (
+            <>
+              <h2>Past calls</h2>
+              <p>Rohan Mehta · Voice · 15 min · ₹800</p>
+              {calls
+                .filter((c) =>
+                  ["declined", "cancelled"].includes(records[c.id]?.status),
+                )
+                .map((c) => (
+                  <p key={c.id}>
+                    {c.name} · {records[c.id].status}
+                  </p>
+                ))}
+            </>
+          )}
+          <button onClick={close}>Close</button>
+        </Modal>
+      )}
+    </div>
+  );
+}
