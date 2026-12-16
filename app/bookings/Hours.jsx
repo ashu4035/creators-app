@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { Info } from "@phosphor-icons/react/dist/csr/Info";
-import Modal from "../Modal";
+import { Popover, TimePicker, time } from "./TimePicker";
 const days = [
   "Monday",
   "Tuesday",
@@ -12,10 +12,6 @@ const days = [
   "Saturday",
   "Sunday",
 ];
-const time = (t) =>
-  (Math.floor(t) % 12 || 12) +
-  (t % 1 ? ":30" : ":00") +
-  (t >= 12 && t < 24 ? " PM" : " AM");
 function range([a, b]) {
   return (
     ((a >= 12 && b < 24) || b < 12 ? time(a).slice(0, -3) : time(a)) +
@@ -25,6 +21,7 @@ function range([a, b]) {
 }
 export default function Hours({ hours, change }) {
   const [edit, set] = useState(null),
+    [anchor, attach] = useState(null),
     [copy, open] = useState(null),
     [targets, pick] = useState([]);
   function replace(i, slots) {
@@ -83,22 +80,20 @@ export default function Hours({ hours, change }) {
             {edit?.i === i ? (
               <div>
                 <div className="row editor">
-                  {["a", "b"].map((key, j) => (
-                    <select
-                      key={key}
-                      aria-label={j ? "End time" : "Start time"}
-                      value={edit[key]}
-                      onChange={(e) =>
-                        set({ ...edit, [key]: +e.target.value, error: "" })
-                      }
-                    >
-                      {Array.from({ length: 48 }, (_, t) => (
-                        <option key={t} value={(t + j) / 2}>
-                          {time((t + j) / 2)}
-                        </option>
-                      ))}
-                    </select>
-                  ))}
+                  <TimePicker
+                    slots={hours[i]}
+                    index={edit.index}
+                    value={edit.a}
+                    onChange={(a) => set({ ...edit, a, error: "" })}
+                  />
+                  –
+                  <TimePicker
+                    end
+                    slots={hours[i]}
+                    index={edit.index}
+                    value={edit.b}
+                    onChange={(b) => set({ ...edit, b, error: "" })}
+                  />
                   <button
                     className="btn"
                     aria-label="Confirm hours"
@@ -140,8 +135,11 @@ export default function Hours({ hours, change }) {
           <button
             className="copy"
             disabled={!hours[i].length}
-            onClick={() => {
-              open(i);
+            aria-expanded={copy === i}
+            aria-haspopup="dialog"
+            onClick={(e) => {
+              attach(e.currentTarget);
+              open(copy === i ? null : i);
               pick([]);
             }}
           >
@@ -156,7 +154,13 @@ export default function Hours({ hours, change }) {
         expire after 48h or 2h before the call.
       </div>
       {copy !== null && (
-        <Modal label="Copy hours" className="copyBox" close={() => open(null)}>
+        <Popover
+          role="dialog"
+          aria-label="Copy hours"
+          anchor={anchor}
+          className="copyBox"
+          close={() => open(null)}
+        >
           <h3>Copy {days[copy]}’s hours to</h3>
           <p>{hours[copy].map(range).join(", ")}</p>
           {same.some(Boolean) && (
@@ -174,6 +178,9 @@ export default function Hours({ hours, change }) {
                 <label className="row" key={day}>
                   <input
                     type="checkbox"
+                    autoFocus={
+                      i === same.findIndex((match, j) => !match && j !== copy)
+                    }
                     disabled={same[i]}
                     checked={targets.includes(i)}
                     onChange={(e) =>
@@ -216,7 +223,7 @@ export default function Hours({ hours, change }) {
                 : targets.length + " days"}
             </button>
           </div>
-        </Modal>
+        </Popover>
       )}
     </section>
   );

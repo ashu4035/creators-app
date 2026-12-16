@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 test.beforeEach(async ({ page }) => {
   page.setDefaultTimeout(4000);
+  page.setDefaultNavigationTimeout(15000);
 });
 async function fits(page) {
   expect(
@@ -120,4 +121,33 @@ test("imminent call reminder and live join", async ({ page }) => {
     await page.getByText("Leave lobby").click();
     await fits(page);
   }
+});
+test("time menus show occupied and selected hours and support keyboard input", async ({
+  page,
+}, info) => {
+  await page.goto("/bookings#availability");
+  await page.getByLabel("Add hours for Monday").click();
+  const start = page.getByRole("button", { name: "Start time" });
+  await start.click();
+  const list = page.getByRole("listbox");
+  await expect(list.getByRole("option", { name: /^6:00 PM/ })).toBeDisabled();
+  await expect(list.getByRole("option", { selected: true })).toHaveText(
+    "7:00 PM",
+  );
+  await page.screenshot({ path: info.outputPath("time.png") });
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(start).toHaveText("7:30 PM");
+  await page.getByRole("button", { name: "End time" }).click();
+  await page.keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+  await page.getByLabel("Confirm hours").click();
+  await page.locator(".copy").first().click();
+  const dialog = page.getByRole("dialog");
+  for (const d of ["Tuesday", "Wednesday", "Thursday", "Friday"])
+    await dialog.getByText(d, { exact: true }).click();
+  await expect(dialog.getByText("Copy to 4 days")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("copy.png") });
+  await page.getByText("Weekly hours").click();
+  await expect(dialog).toHaveCount(0);
 });

@@ -94,8 +94,7 @@
   font-size: 12px;
   line-height: 16px;
 }
-.settings select,
-.editor select {
+.settings select {
   padding: 6px;
   background: var(--soft);
   border: none;
@@ -103,25 +102,158 @@
 }
 .editor {
   background: #f3f2f0;
-  padding: 5px;
-  border-radius: 8px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  gap: 6px;
   flex-wrap: wrap;
+  color: var(--muted);
 }
-.editor select {
-  background: white;
-}
-.editor button {
-  padding: 6px;
+.editor > button:not(.timeTrigger) {
+  padding: 0;
+  width: 28px;
   min-height: 28px;
+  border-radius: 8px;
+}
+.editor > button:last-child {
+  border: 1px solid #e6e3de;
+}
+.timeTrigger {
+  width: 92px;
+  height: 34px;
+  background: white;
+  border: 1px solid #e6e3de;
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 0 10px;
+  color: var(--ink);
+  gap: 3px;
+  white-space: nowrap;
+}
+.timeTrigger svg {
+  color: var(--muted);
+}
+.timeTrigger[aria-expanded="true"],
+.timeTrigger:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.5px var(--ink);
+}
+.hoursPopover {
+  position: fixed;
+  z-index: 10;
+  max-height: calc(100dvh - 16px);
+  max-width: calc(100vw - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #e6e3de;
+  box-shadow:
+    0 8px 24px #0002,
+    0 2px 6px #00000008;
+}
+.timeMenu {
+  width: 190px;
+  padding: 6px 6px 10px;
+  border-radius: 10px;
+}
+.timeMenu [role="listbox"] {
+  height: 198px;
+  position: relative;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.timeMenu button {
+  width: 100%;
+  height: 31px;
+  margin-bottom: 2px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-weight: 400;
+  flex-wrap: nowrap;
+}
+.timeMenu button[aria-selected="true"] {
+  background: #f3f2f0;
+  font-weight: 600;
+}
+.timeMenu button:enabled:hover,
+.timeMenu button:focus-visible {
+  background: #f3f2f0;
+  outline: none;
+  opacity: 1;
+}
+.timeMenu button:disabled,
+.timeMenu small {
+  color: #bebdc4;
+}
+.timeMenu small {
+  font-size: 10px;
+  font-weight: 500;
+}
+.timeMenu p {
+  border-top: 1px solid #e6e3de;
+  padding-top: 2px;
+  color: #8a8a96;
+  font-size: 11px;
+  line-height: 14px;
+}
+.copy[aria-expanded="true"] {
+  color: var(--ink);
+  font-weight: 600;
 }
 .copyBox {
-  width: min(94vw, 300px);
+  width: 280px;
   padding: 16px;
+  border-radius: 12px;
   font-size: 13px;
 }
+.copyBox h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.copyBox p {
+  margin-bottom: 5px;
+}
+.copyBox .note {
+  margin: 8px 0;
+}
+.copyBox label {
+  height: 36px;
+  font-weight: 500;
+  gap: 10px;
+  cursor: pointer;
+}
+.copyBox input {
+  width: 18px;
+  height: 18px;
+}
+.copyBox label:has(:disabled),
+.copyBox small,
+.copyBox label + p {
+  color: #8a8a96;
+  cursor: default;
+}
+.copyBox label + p {
+  margin: 4px 0 10px;
+  font-size: 11px;
+}
+.copyBox > .row:last-child {
+  justify-content: flex-end;
+}
 .copyBox .btn {
-  flex: 1;
-  padding-inline: 5px;
+  height: 35px;
+}
+@media (max-width: 365px) {
+  .editor {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .timeTrigger {
+    width: 78px;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
 }
 .wide {
   width: min(560px, 94vw);
