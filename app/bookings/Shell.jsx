@@ -69,7 +69,11 @@ export function Shell({ children, navigate, toast }) {
         <section>
           <small>Your website</small>
           <button className="row box" onClick={() => go("profile")}>
-            <b className="avatar">{creator.user.slice(0, 2).toUpperCase()}</b>
+            <b className="avatar">
+              {creator.user === "aanya"
+                ? "AK"
+                : creator.user.slice(0, 2).toUpperCase()}
+            </b>
             <span>creators.app/{creator.user}</span>
             <CaretDown />
           </button>

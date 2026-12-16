@@ -65,6 +65,17 @@ export default function Bookings() {
     if (dirty) ask(next);
     else go(next);
   }
+  useEffect(() => {
+    function syncHash() {
+      const target = location.hash.slice(1) || "intro";
+      if (["availability", "pricing", "calls", "intro"].includes(target)) {
+        if (dirty || saving) history.replaceState(null, "", "#" + page);
+        navigate(target);
+      }
+    }
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  });
   async function save(next) {
     busy(true);
     ask("");

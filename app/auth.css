@@ -142,3 +142,39 @@ form:has(.error) input:not([type="range"]),
 form:has(.error) .digits span {
   border-color: var(--error);
 }
+.welcome .between button,
+.back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card form > .btn {
+  line-height: 20px;
+}
+.card footer a {
+  line-height: 20px;
+}
+.card form > .between {
+  line-height: 24px;
+}
+.welcome form > .between {
+  min-height: 24px;
+}
+.card form > .btn:enabled {
+  color: white;
+}
+.card footer {
+  padding-bottom: 48px;
+}
+.auth .card form > input {
+  line-height: 24px;
+}
+.auth .card footer {
+  gap: 12px;
+}
+.auth .card form > .brand {
+  height: 72px;
+}
+.card footer a svg {
+  flex-shrink: 0;
+}
