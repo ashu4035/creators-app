@@ -2,9 +2,10 @@
   "name": "creators-app",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -17,5 +18,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-easy-crop": "^6.2.5"
+  },
+  "devDependencies": {
+    "@next/swc-wasm-nodejs": "^16.5.2",
+    "@playwright/test": "^1.66.0"
   }
 }

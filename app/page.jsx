@@ -1,14 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import {
-  DeviceMobile,
-  Envelope,
-  ArrowLeft,
-  Eye,
-  EyeSlash,
-  AppleLogo,
-  GoogleLogo,
-} from "@phosphor-icons/react";
+import { DeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
+import { Envelope } from "@phosphor-icons/react/dist/csr/Envelope";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { Eye } from "@phosphor-icons/react/dist/csr/Eye";
+import { EyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
+import { AppleLogo } from "@phosphor-icons/react/dist/csr/AppleLogo";
+import { GoogleLogo } from "@phosphor-icons/react/dist/csr/GoogleLogo";
 import "./auth.css";
 const titles = {
   login: "Enter your password",

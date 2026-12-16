@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Check, X, Info } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { X } from "@phosphor-icons/react/dist/csr/X";
+import { Info } from "@phosphor-icons/react/dist/csr/Info";
 import Modal from "../Modal";
 const days = [
   "Monday",

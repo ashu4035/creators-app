@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import Calendar, { dates, initialBreak } from "./Calendar";
 import Hours from "./Hours";
 import "./availability.css";

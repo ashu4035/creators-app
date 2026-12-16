@@ -1,5 +1,5 @@
-import "@fontsource-variable/geist/latin.css";
-import "@fontsource-variable/inter/latin.css";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/inter/index.css";
 import "./base.css";
 export const metadata = {
   title: "Creators.app",

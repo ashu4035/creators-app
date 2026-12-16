@@ -1,19 +1,17 @@
 import { useEffect, useState } from "react";
-import {
-  House,
-  Calendar,
-  ChatCircleDots,
-  ChartBar,
-  Handshake,
-  Lightning,
-  Images,
-  Wallet,
-  BookOpen,
-  List,
-  CaretDown,
-  ArrowUpRight,
-  X,
-} from "@phosphor-icons/react";
+import { House } from "@phosphor-icons/react/dist/csr/House";
+import { Calendar } from "@phosphor-icons/react/dist/csr/Calendar";
+import { ChatCircleDots } from "@phosphor-icons/react/dist/csr/ChatCircleDots";
+import { ChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
+import { Handshake } from "@phosphor-icons/react/dist/csr/Handshake";
+import { Lightning } from "@phosphor-icons/react/dist/csr/Lightning";
+import { Images } from "@phosphor-icons/react/dist/csr/Images";
+import { Wallet } from "@phosphor-icons/react/dist/csr/Wallet";
+import { BookOpen } from "@phosphor-icons/react/dist/csr/BookOpen";
+import { List } from "@phosphor-icons/react/dist/csr/List";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import "./dashboard.css";
 const groups = {
   Overview: [

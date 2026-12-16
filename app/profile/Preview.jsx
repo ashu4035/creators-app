@@ -1,8 +1,10 @@
 import { useState } from "react";
-import "@fontsource-variable/figtree/latin.css";
-import "@fontsource-variable/dm-sans/latin.css";
-import "@fontsource-variable/urbanist/latin.css";
-import { ImageSquare, CreditCard, LinkSimple } from "@phosphor-icons/react";
+import "@fontsource-variable/figtree/index.css";
+import "@fontsource-variable/dm-sans/index.css";
+import "@fontsource-variable/urbanist/index.css";
+import { ImageSquare } from "@phosphor-icons/react/dist/csr/ImageSquare";
+import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
+import { LinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 const palette = {
   Purple: "#592eff",
   Charcoal: "#353241",
