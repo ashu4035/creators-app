@@ -1,0 +1,4 @@
+.ref/
+.next/
+node_modules/
+.env*
