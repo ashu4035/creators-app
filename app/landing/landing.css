@@ -1,0 +1,67 @@
+.landing {
+  text-align: center;
+  background: #fafafa;
+  min-height: 1396px;
+  font-family: "Inter Variable";
+  color: #737373;
+}
+.landing header {
+  padding: 16px 24px;
+  background: #f5f5f5;
+  margin-bottom: 96px;
+}
+.landing i {
+  width: 110px;
+  height: 24px;
+  background: #bfbfbf;
+}
+.landing a {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 4px;
+  font-weight: 400;
+  background: #444;
+  color: white;
+}
+.landing header a {
+  padding: 8px 16px;
+  background: #1e1e1e;
+}
+.landing header a:first-of-type {
+  width: 21%;
+  text-align: left;
+  background: none;
+  color: black;
+}
+.landing h1 {
+  font-size: clamp(34px, 5vw, 48px);
+  line-height: 1.2;
+  color: #333;
+  max-width: 760px;
+  margin: 20px auto;
+}
+.landing p {
+  max-width: 560px;
+  font-size: 18px;
+  margin: 20px auto;
+}
+.landing > a + a {
+  background: none;
+  border: 1px solid #bbb;
+  color: #444;
+}
+.landing div {
+  max-width: 1000px;
+  margin: 20px auto;
+  background: #d9d9d9;
+  line-height: 460px;
+}
+@media (max-width: 800px) {
+  .landing header span,
+  .landing i {
+    display: none;
+  }
+  .landing header a:first-of-type {
+    width: auto;
+  }
+}
