@@ -1,0 +1,221 @@
+import { useState } from "react";
+import { Check, X, Info } from "@phosphor-icons/react";
+import Modal from "../Modal";
+const days = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+const time = (t) =>
+  (Math.floor(t) % 12 || 12) +
+  (t % 1 ? ":30" : ":00") +
+  (t >= 12 && t < 24 ? " PM" : " AM");
+function range([a, b]) {
+  return (
+    ((a >= 12 && b < 24) || b < 12 ? time(a).slice(0, -3) : time(a)) +
+    " – " +
+    time(b)
+  );
+}
+export default function Hours({ hours, change }) {
+  const [edit, set] = useState(null),
+    [copy, open] = useState(null),
+    [targets, pick] = useState([]);
+  function replace(i, slots) {
+    change(hours.map((h, j) => (j === i ? slots : h)));
+    set(null);
+  }
+  function confirm(i) {
+    let { index, a, b } = edit;
+    const slots = hours[i].filter((_, j) => j !== index);
+    if (a >= b || slots.some(([x, y]) => x < b && y > a))
+      return set({
+        ...edit,
+        error: "Choose a later end time and avoid overlapping hours.",
+      });
+    replace(
+      i,
+      [...slots, [a, b]].sort((x, y) => x[0] - y[0]),
+    );
+  }
+  const same = days.map(
+    (_, i) =>
+      i !== copy && JSON.stringify(hours[i]) === JSON.stringify(hours[copy]),
+  );
+  return (
+    <section className="panel weekly">
+      <h2>Weekly hours</h2>
+      <p>
+        Set when you’re free. Fans and brands book from these hours — you
+        approve every request. Brand calls follow your AI agent’s hours while
+        it’s on.
+      </p>
+      {days.map((day, i) => (
+        <div className="day" key={day}>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={!!hours[i].length}
+              onChange={(e) => replace(i, e.target.checked ? [[10, 18]] : [])}
+            />
+            {day}
+          </label>
+          <div className="slots row">
+            {hours[i].length ? (
+              hours[i].map((slot, index) => (
+                <button
+                  key={index}
+                  className="slot"
+                  onClick={() => set({ i, index, a: slot[0], b: slot[1] })}
+                >
+                  {range(slot)}
+                </button>
+              ))
+            ) : (
+              <p>Unavailable</p>
+            )}
+            {edit?.i === i ? (
+              <div>
+                <div className="row editor">
+                  {["a", "b"].map((key, j) => (
+                    <select
+                      key={key}
+                      aria-label={j ? "End time" : "Start time"}
+                      value={edit[key]}
+                      onChange={(e) =>
+                        set({ ...edit, [key]: +e.target.value, error: "" })
+                      }
+                    >
+                      {Array.from({ length: 48 }, (_, t) => (
+                        <option key={t} value={(t + j) / 2}>
+                          {time((t + j) / 2)}
+                        </option>
+                      ))}
+                    </select>
+                  ))}
+                  <button
+                    className="btn"
+                    aria-label="Confirm hours"
+                    onClick={() => confirm(i)}
+                  >
+                    <Check />
+                  </button>
+                  <button aria-label="Cancel edit" onClick={() => set(null)}>
+                    <X />
+                  </button>
+                </div>
+                {edit.index >= 0 && (
+                  <button
+                    className="error"
+                    onClick={() =>
+                      replace(
+                        i,
+                        hours[i].filter((_, j) => j !== edit.index),
+                      )
+                    }
+                  >
+                    Remove hours
+                  </button>
+                )}
+                {edit.error && <p className="error">{edit.error}</p>}
+              </div>
+            ) : (
+              !!hours[i].length && (
+                <button
+                  className="slot add"
+                  aria-label={"Add hours for " + day}
+                  onClick={() => set({ i, index: -1, a: 19, b: 21 })}
+                >
+                  +
+                </button>
+              )
+            )}
+          </div>
+          <button
+            className="copy"
+            disabled={!hours[i].length}
+            onClick={() => {
+              open(i);
+              pick([]);
+            }}
+          >
+            Copy
+          </button>
+        </div>
+      ))}
+      <div className="note row">
+        <Info size={18} />
+        Changes to your hours only apply to new bookings — calls already booked
+        won’t change. Every request needs your approval, and unanswered requests
+        expire after 48h or 2h before the call.
+      </div>
+      {copy !== null && (
+        <Modal label="Copy hours" className="copyBox" close={() => open(null)}>
+          <h3>Copy {days[copy]}’s hours to</h3>
+          <p>{hours[copy].map(range).join(", ")}</p>
+          {same.some(Boolean) && (
+            <div className="note">
+              {days
+                .filter((_, j) => same[j])
+                .map((x) => x.slice(0, 3))
+                .join(", ")}{" "}
+              already have these hours — nothing to copy there.
+            </div>
+          )}
+          {days.map(
+            (day, i) =>
+              i !== copy && (
+                <label className="row" key={day}>
+                  <input
+                    type="checkbox"
+                    disabled={same[i]}
+                    checked={targets.includes(i)}
+                    onChange={(e) =>
+                      pick(
+                        e.target.checked
+                          ? [...targets, i]
+                          : targets.filter((j) => j !== i),
+                      )
+                    }
+                  />
+                  {day}
+                  <small>
+                    {same[i]
+                      ? "Same hours"
+                      : !hours[i].length
+                        ? "Turns it on"
+                        : ""}
+                  </small>
+                </label>
+              ),
+          )}
+          <p>Replaces the hours on the days you pick.</p>
+          <div className="row">
+            <button className="btn light" onClick={() => open(null)}>
+              Cancel
+            </button>
+            <button
+              className="btn"
+              disabled={!targets.length}
+              onClick={() => {
+                change(
+                  hours.map((h, i) => (targets.includes(i) ? hours[copy] : h)),
+                );
+                open(null);
+              }}
+            >
+              Copy to{" "}
+              {targets.length === 1
+                ? days[targets[0]]
+                : targets.length + " days"}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </section>
+  );
+}

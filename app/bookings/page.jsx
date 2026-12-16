@@ -1,0 +1,197 @@
+"use client";
+import { useEffect, useState, useRef } from "react";
+import { LinkSimple, ArrowUpRight } from "@phosphor-icons/react";
+import { Shell, Intro } from "./Shell";
+import Availability, { defaults } from "./Availability";
+import Modal from "../Modal";
+export default function Bookings() {
+  const [page, route] = useState("intro"),
+    [saved, store] = useState(defaults),
+    [data, set] = useState(defaults),
+    [pending, ask] = useState(""),
+    [saving, busy] = useState(false),
+    [message, notify] = useState(""),
+    [preview, show] = useState(false);
+  const timer = useRef(),
+    dirty = JSON.stringify(data) !== JSON.stringify(saved);
+  useEffect(() => {
+    const stored = localStorage.getItem("schedule");
+    if (stored) {
+      store(JSON.parse(stored));
+      set(JSON.parse(stored));
+    }
+    const target = location.hash.slice(1);
+    route(
+      ["availability", "pricing", "calls", "intro"].includes(target)
+        ? target
+        : stored
+          ? "calls"
+          : "intro",
+    );
+    return () => clearTimeout(timer.current);
+  }, []);
+  useEffect(() => {
+    if (!dirty) return;
+    function guard(e) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [dirty]);
+  function toast(text) {
+    notify(text);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => notify(""), 3200);
+  }
+  function go(next) {
+    ask("");
+    if (next === "profile" || next === "logout") {
+      setTimeout(
+        () => location.assign(next === "profile" ? "/profile" : "/"),
+        50,
+      );
+      return;
+    }
+    route(next);
+    history.replaceState(null, "", "#" + next);
+    window.scrollTo(0, 0);
+  }
+  function navigate(next) {
+    if (saving || page === next) return;
+    if (dirty) ask(next);
+    else go(next);
+  }
+  async function save(next) {
+    busy(true);
+    ask("");
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    try {
+      localStorage.setItem("schedule", JSON.stringify(data));
+      store(data);
+      go(next);
+      toast(
+        page === "pricing"
+          ? "Pricing saved"
+          : "Availability saved · Your booked calls stay as they are",
+      );
+    } catch {
+      toast("Could not save changes. Check browser storage.");
+    } finally {
+      busy(false);
+    }
+  }
+  return (
+    <Shell navigate={navigate} toast={toast}>
+      {page === "intro" ? (
+        <Intro setup={() => navigate("availability")} />
+      ) : page === "calls" ? (
+        <button onClick={() => navigate("availability")}>
+          Manage availability & Pricing
+        </button>
+      ) : (
+        <fieldset
+          disabled={saving}
+          style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+        >
+          <Availability
+            {...{ data, dirty, saving, save, navigate }}
+            pricing={page === "pricing"}
+            patch={(changes) => set({ ...data, ...changes })}
+          />
+        </fieldset>
+      )}
+      {pending && (
+        <Modal label="Unsaved changes" close={() => ask("")}>
+          <h2>Save changes to {page}?</h2>
+          <p>
+            {pending === "pricing"
+              ? "You changed your weekly hours. Save them before you switch to Pricing, or they’ll be lost."
+              : "If you leave now, these changes won’t be saved."}
+          </p>
+          <div className="row">
+            <button
+              className="btn light"
+              onClick={() => {
+                set(saved);
+                go(pending);
+              }}
+            >
+              Discard
+            </button>
+            <button className="btn" onClick={() => save(pending)}>
+              {pending === "pricing" ? "Save availability" : "Save and leave"}
+            </button>
+          </div>
+          <button onClick={() => ask("")}>
+            {pending === "pricing" ? "Stay on Availability" : "Keep editing"}
+          </button>
+        </Modal>
+      )}
+      {page !== "intro" && (
+        <div className="floating row panel">
+          <LinkSimple size={18} />
+          <div>
+            <small>Your booking page</small>
+            <br />
+            <b>creator.link/aisha</b>
+          </div>
+          <button
+            className="btn light"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  "https://creator.link/aisha",
+                );
+                toast("Booking link copied");
+              } catch {
+                toast("creator.link/aisha");
+              }
+            }}
+          >
+            Copy
+          </button>
+          <button className="btn" onClick={() => show(true)}>
+            <ArrowUpRight /> Open
+          </button>
+        </div>
+      )}
+      {preview && (
+        <Modal label="Booking page" close={() => show(false)}>
+          <h2>Your booking page</h2>
+          <p>{saved.zone}</p>
+          <b>Video · 30 min · ₹{saved.rates[0]}</b>
+          <b>Voice · 15 min · ₹{saved.rates[1]}</b>
+          {saved.hours.map((h, i) => (
+            <div key={i}>
+              {"Mon Tue Wed Thu Fri Sat Sun".split(" ")[i]}　
+              {h
+                .map((pair) =>
+                  pair
+                    .map((t) => Math.floor(t) + (t % 1 ? ":30" : ":00"))
+                    .join(" – "),
+                )
+                .join(", ") || "Unavailable"}
+            </div>
+          ))}
+          <button className="btn" onClick={() => show(false)}>
+            Close
+          </button>
+        </Modal>
+      )}
+      {message && (
+        <div
+          role="status"
+          className="toast"
+          style={
+            message.includes("saved")
+              ? { background: "#2e9260", borderRadius: 12 }
+              : {}
+          }
+        >
+          {message}
+        </div>
+      )}
+    </Shell>
+  );
+}
