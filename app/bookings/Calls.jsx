@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Calendar } from "@phosphor-icons/react/dist/csr/Calendar";
+import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
 import { Clock } from "@phosphor-icons/react/dist/csr/Clock";
 import { VideoCamera } from "@phosphor-icons/react/dist/csr/VideoCamera";
 import { Phone } from "@phosphor-icons/react/dist/csr/Phone";
@@ -247,6 +248,13 @@ function Decline({ call, close, confirm }) {
     </Modal>
   );
 }
+function Deadline({ hours }) {
+  return (
+    <span className="pill deadline">
+      <Clock size={10} /> Respond in {hours}h
+    </span>
+  );
+}
 function avatar(c) {
   return (
     <span className="callInitial" aria-hidden="true">
@@ -278,6 +286,7 @@ export default function Calls({ model, manage, toast }) {
       status === "accepted"
         ? "Request accepted · " + c.name
         : "Request declined · " + c.first + " is refunded " + c.price,
+      status === "declined" ? c.id : null,
     );
   }
   function details(c) {
@@ -368,7 +377,7 @@ export default function Calls({ model, manage, toast }) {
                 </div>
                 <div className="price">
                   <h3>{c.price}</h3>
-                  <span className="pill">Respond in {c.expiry}h</span>
+                  <Deadline hours={c.expiry} />
                 </div>
               </div>
               <div>
@@ -503,30 +512,57 @@ export default function Calls({ model, manage, toast }) {
       </div>
       {modal === "details" && (
         <Modal label="Call details" className="drawer" close={close}>
-          <div className="between">
-            <h2>{current.name}</h2>
+          <div className="detailHeader">
+            {avatar(current)}
+            <div>
+              <h2>{current.name}</h2>
+              {current.handle && <p>@{current.handle} · Fan since Aug 2026</p>}
+              {current.history && (
+                <div className="detailTags">
+                  <span className="pill">{current.history}</span>
+                  {pending.includes(current) && (
+                    <Deadline hours={current.expiry} />
+                  )}
+                </div>
+              )}
+            </div>
             <button aria-label="Close" onClick={close}>
               ✕
             </button>
           </div>
-          {current.handle && <p>@{current.handle} · Fan since Aug 2026</p>}
-          <small>{current.history}</small>
           {[
-            ["Call", current.kind],
-            ["When", current.when + " IST"],
-            ["Payment", current.price + " paid"],
-          ].map(([key, text]) => (
-            <div key={key}>
-              <p>{key}</p>
-              <b>{text}</b>
+            [
+              "Call",
+              current.kind.replace(" ·", " call ·"),
+              current.id % 2 ? Phone : VideoCamera,
+            ],
+            ["When", current.when + " IST", Calendar],
+            ["Payment", current.price + " paid", CreditCard],
+          ].map(([key, text, Icon]) => (
+            <div className="detailField" key={key}>
+              <Icon size={16} />
+              <div>
+                <p>{key}</p>
+                <b>{text}</b>
+                {key === "When" &&
+                  current.id === 0 &&
+                  pending.includes(current) && (
+                    <p>
+                      1 other request for this time — the first one you accept
+                      gets the slot
+                    </p>
+                  )}
+                {key === "Payment" && pending.includes(current) && (
+                  <p>
+                    Held safely until you accept. Refunded to {current.first}{" "}
+                    automatically if you decline.
+                  </p>
+                )}
+              </div>
             </div>
           ))}
           {pending.includes(current) && (
             <>
-              <p>
-                Held safely until you accept. Refunded to {current.first}{" "}
-                automatically if you decline.
-              </p>
               <div className="note">
                 Message from {current.first}
                 <p>“{current.message}”</p>

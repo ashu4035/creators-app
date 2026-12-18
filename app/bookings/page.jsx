@@ -16,7 +16,7 @@ export default function Bookings() {
     [data, set] = useState(defaults),
     [pending, ask] = useState(""),
     [saving, busy] = useState(false),
-    [message, notify] = useState(""),
+    [message, notify] = useState(null),
     [preview, show] = useState(false);
   const timer = useRef(),
     draftHours = edit ? applySlot(data.hours, edit) : data.hours,
@@ -47,10 +47,17 @@ export default function Bookings() {
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
-  function toast(text) {
-    notify(text);
+  function toast(text, undoId = null) {
+    notify({
+      text,
+      undoId,
+      success: undoId !== null || text.includes("saved"),
+    });
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => notify(""), 3200);
+    timer.current = setTimeout(
+      () => notify(null),
+      undoId !== null ? 8000 : 3200,
+    );
   }
   function go(next) {
     setEdit(null);
@@ -219,10 +226,20 @@ export default function Bookings() {
       {message && (
         <div
           role="status"
-          className={message.includes("saved") ? "toast row saved" : "toast"}
+          className={message.success ? "toast row saved" : "toast"}
         >
-          {message.includes("saved") && <Check size={16} />}
-          {message}
+          {message.success && <Check size={16} />}
+          {message.text}
+          {message.undoId !== null && (
+            <button
+              onClick={() => {
+                model.update({ [message.undoId]: undefined });
+                toast("Request restored");
+              }}
+            >
+              Undo
+            </button>
+          )}
         </div>
       )}
     </Shell>
