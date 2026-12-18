@@ -1,4 +1,5 @@
 import "./preview.css";
+import { api } from "../client";
 import { useState } from "react";
 import "@fontsource-variable/figtree/index.css";
 import "@fontsource-variable/dm-sans/index.css";
@@ -13,10 +14,23 @@ const palette = {
   Red: "#e9281f",
 };
 import Site from "./Site";
-export default function Preview({ name, user, photo }) {
-  const [font, choose] = useState("Geist"),
-    [color, tint] = useState("Purple");
-  function finish() {
+export default function Preview({ name, user, photo, account, back }) {
+  const [font, choose] = useState(account?.profile?.font || "Geist"),
+    [color, tint] = useState(account?.profile?.color || "Purple");
+  const [error, fail] = useState(""),
+    [busy, setBusy] = useState(false);
+  async function finish() {
+    if (account) {
+      setBusy(true);
+      try {
+        await api("profile", { profile: { name, user, photo, font, color } });
+        location.assign("/bookings");
+      } catch (e) {
+        fail(e.message);
+        setBusy(false);
+      }
+      return;
+    }
     localStorage.setItem(
       "creator",
       JSON.stringify({ name, user, font, color }),
@@ -75,12 +89,14 @@ export default function Preview({ name, user, photo }) {
           </section>
         </div>
         <div className="row actions">
-          <button className="btn" onClick={finish}>
+          {error && <p role="alert">{error}</p>}
+          <button className="btn" disabled={busy} onClick={finish}>
             Complete Building the Website
           </button>
-          <a className="btn light" href="/bookings">
+          <button className="btn light" disabled={busy} onClick={finish}>
             Skip to Dashboard
-          </a>
+          </button>
+          <button onClick={back}>Edit profile</button>
         </div>
       </div>
     </main>

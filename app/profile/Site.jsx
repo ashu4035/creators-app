@@ -59,7 +59,7 @@ export default function Site({ user, name, photo, font, accent }) {
   const [filter, select] = useState("All"),
     [status, notify] = useState("");
   async function share() {
-    const url = "https://creators.app/" + user;
+    const url = location.origin + "/book?user=" + encodeURIComponent(user);
     try {
       await navigator.clipboard.writeText(url);
       notify("Link copied");

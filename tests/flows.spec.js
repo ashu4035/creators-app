@@ -16,13 +16,13 @@ test("new account through website preview", async ({ page }) => {
   await fits(page);
   await page
     .getByLabel("Email", { exact: true })
-    .fill("new.creator@example.com");
+    .fill("new.creator" + Date.now() + "@example.com");
   await page.getByText("Continue with Email").click();
   await page.getByPlaceholder("Create a password").fill("Creator@1");
   await page.getByText("Create Account").click();
   await page.getByPlaceholder("First name").fill("Aanya");
   await page.getByPlaceholder("Last name").fill("Kapoor");
-  await page.getByPlaceholder("Choose a username").fill("aanya");
+  await page.getByPlaceholder("Choose a username").fill("aanya" + Date.now());
   await page.locator("input[type=file]").setInputFiles("public/cover.jpg");
   await page.getByLabel("Zoom").fill("1.75");
   await page.screenshot({ path: test.info().outputPath("crop.png") });

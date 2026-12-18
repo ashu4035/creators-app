@@ -4,6 +4,7 @@ import { useRef, useEffect, useState } from "react";
 import Cropper from "react-easy-crop";
 import Modal from "../Modal";
 import Preview from "./Preview";
+import { api } from "../client";
 import "../auth.css";
 import "./profile.css";
 function Crop({ source, close, save }) {
@@ -96,6 +97,19 @@ function Crop({ source, close, save }) {
   );
 }
 export default function Profile() {
+  const [account, setAccount] = useState();
+  useEffect(() => {
+    api("me")
+      .then((a) => {
+        if (a?.profile) {
+          save(a.profile.photo);
+          edit(a.profile.user);
+          preview(a.profile.name);
+        }
+        setAccount(a);
+      })
+      .catch(() => fail("Unable to load account. Refresh to retry."));
+  }, []);
   const [photo, save] = useState(""),
     [source, load] = useState(""),
     [error, fail] = useState(""),
@@ -121,7 +135,12 @@ export default function Profile() {
     const data = new FormData(e.target);
     preview(data.get("first") + " " + data.get("last"));
   }
-  if (name) return <Preview {...{ name, user, photo }} />;
+  if (account === undefined)
+    return <main className="auth">{error || "Loading profile…"}</main>;
+  if (name)
+    return (
+      <Preview {...{ name, user, photo, account }} back={() => preview("")} />
+    );
   return (
     <main className="auth">
       <section className="card profile">
@@ -154,6 +173,7 @@ export default function Profile() {
               First Name
               <input
                 name="first"
+                defaultValue={account?.profile?.name.split(" ")[0]}
                 placeholder="First name"
                 required
                 pattern=".*\S.*"
@@ -163,6 +183,10 @@ export default function Profile() {
               Last Name
               <input
                 name="last"
+                defaultValue={account?.profile?.name
+                  .split(" ")
+                  .slice(1)
+                  .join(" ")}
                 placeholder="Last name"
                 required
                 pattern=".*\S.*"

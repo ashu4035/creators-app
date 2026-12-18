@@ -8,6 +8,7 @@ import { EyeSlash } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { AppleLogo } from "@phosphor-icons/react/dist/csr/AppleLogo";
 import { GoogleLogo } from "@phosphor-icons/react/dist/csr/GoogleLogo";
 import "./auth.css";
+import { api } from "./client";
 const titles = {
   login: "Enter your password",
   signup: "Create a password",
@@ -42,27 +43,61 @@ export default function Auth({ close }) {
     reveal(false);
     tick(30);
   }
-  function submit(e) {
+  const [busy, setBusy] = useState(false);
+  async function submit(e) {
     e.preventDefault();
-    if (phone)
-      return /^(?:91)?\d{10}$/.test(contact.replace(/[ +()-]/g, ""))
-        ? go("otp")
-        : fail("Please enter a valid mobile number.");
-    if (start)
-      return /^[^\s@]+@[^\s@]+\.\w+$/.test(contact)
-        ? go(contact.toLowerCase() === "aanya@example.com" ? "login" : "signup")
-        : fail("Please enter a valid email address.");
-    if (inbox) return go("login");
-    if (step === "reset") return go("inbox");
-    if (otp && value !== "482916")
-      return fail("That code didn't match. Try again.");
-    if (login && value !== "Creator@1")
-      return fail("Incorrect password. Try again or reset it.");
-    if (signup && !/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/.test(value))
-      return fail(
-        "Password must be 8+ characters and include a letter, a number, and a symbol.",
-      );
-    location.assign("/profile");
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (
+        !phone &&
+        !otp &&
+        contact.trim().toLowerCase() !== "aanya@example.com"
+      ) {
+        const email = contact.trim().toLowerCase();
+        if (start)
+          return go(
+            (await api("lookup", { email })).exists ? "login" : "signup",
+          );
+        if (login || signup) {
+          if (
+            signup &&
+            !/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/.test(value)
+          )
+            return fail("Use 8+ characters, a letter, a number and a symbol.");
+          const result = await api(step, { email, password: value });
+          location.assign(result.profile ? "/bookings" : "/profile");
+          return;
+        }
+      }
+      if (phone)
+        return /^(?:91)?\d{10}$/.test(contact.replace(/[ +()-]/g, ""))
+          ? go("otp")
+          : fail("Please enter a valid mobile number.");
+      if (start)
+        return /^[^\s@]+@[^\s@]+\.\w+$/.test(contact)
+          ? go(
+              contact.toLowerCase() === "aanya@example.com"
+                ? "login"
+                : "signup",
+            )
+          : fail("Please enter a valid email address.");
+      if (inbox) return go("login");
+      if (step === "reset") return go("inbox");
+      if (otp && value !== "482916")
+        return fail("That code didn't match. Try again.");
+      if (login && value !== "Creator@1")
+        return fail("Incorrect password. Try again or reset it.");
+      if (signup && !/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/.test(value))
+        return fail(
+          "Password must be 8+ characters and include a letter, a number, and a symbol.",
+        );
+      location.assign("/profile");
+    } catch (err) {
+      fail(err.message);
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <Modal
@@ -212,7 +247,11 @@ export default function Auth({ close }) {
             <button
               className="forgot"
               type="button"
-              onClick={() => go("inbox")}
+              onClick={() =>
+                contact.toLowerCase() === "aanya@example.com"
+                  ? go("inbox")
+                  : fail("Password recovery email is not configured.")
+              }
             >
               Forgot password?
             </button>
@@ -234,11 +273,12 @@ export default function Auth({ close }) {
           <button
             className="btn"
             disabled={
-              start
+              busy ||
+              (start
                 ? !contact
                 : otp
                   ? value.length !== 6
-                  : (login || signup) && !value
+                  : (login || signup) && !value)
             }
           >
             {phone
@@ -268,11 +308,11 @@ export default function Auth({ close }) {
           <footer className="stack">
             <a href="/profile" className="btn light">
               <GoogleLogo color="#4285f4" weight="bold" size={20} />
-              Sign in with Google
+              Sign in with Google (demo)
             </a>
             <a href="/profile" className="btn light">
               <AppleLogo weight="fill" size={20} />
-              Sign in with Apple
+              Sign in with Apple (demo)
             </a>
           </footer>
         )}
