@@ -12,6 +12,7 @@ async function fits(page) {
 }
 test("new account through website preview", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await fits(page);
   await page
     .getByLabel("Email", { exact: true })
@@ -32,6 +33,7 @@ test("new account through website preview", async ({ page }) => {
 });
 test("OTP validation", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByText("Use Mobile Number").click();
   await page.getByPlaceholder("+91 00000 00000").fill("9876543210");
   await page.getByText("Send Code").click();
@@ -76,6 +78,7 @@ test("setup, edit, copy, guard changes, save and decline", async ({ page }) => {
 
 test("existing login, failed password and recovery loop", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await page.getByPlaceholder("you@email.com").fill("aanya@example.com");
   const click = (text) =>
     page.getByRole("button", { name: text, exact: true }).click();
@@ -93,7 +96,7 @@ test("existing login, failed password and recovery loop", async ({ page }) => {
 });
 test("booking links and layouts", async ({ page }, info) => {
   for (const [name, url, content] of [
-    ["login", "/", "Continue with Email"],
+    ["landing", "/", "Join as a Creator"],
     ["intro", "/bookings", "Set up bookings"],
     ["hours", "/bookings#availability", "Weekly hours"],
     ["calls", "/bookings#calls", "Priya Sharma"],

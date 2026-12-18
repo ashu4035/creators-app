@@ -8,7 +8,7 @@ Use Node 22 and npm. Run `npm ci`, then `npm run dev`. Open [localhost:3000](htt
 
 ## Walkthrough
 
-- Open `/landing` for the low-fidelity placeholder page, or start at `/` for sign-in.
+- Open `/` or `/landing` and select Sign In or Join as a Creator to open the login dialog.
 - Use **aanya@example.com** with **Creator@1** for the existing account. Try an incorrect password or follow Forgot password → Resend link → Send Reset Link.
 - Any other valid email opens registration. Choose a demo password with at least eight characters including a letter, digit and symbol. Use only sample data.
 - For mobile verification use **9876543210** and **482916**.
@@ -29,3 +29,4 @@ The website preview illustrates a subset of the sample feed. The dedicated Prici
 After a production build, run `npx playwright install chromium` and `npm test`. To use installed Chrome on PowerShell, run `$env:CHROME_CHANNEL='chrome'` before `npm test`. The suite starts a local server on port 3214, exercises both viewport sizes and captures screenshots in the ignored test-results directory.
 
 See [the style guide](STYLEGUIDE.md) for design values and responsive conventions.
+

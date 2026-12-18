@@ -15,7 +15,8 @@
   height: 24px;
   background: #bfbfbf;
 }
-.landing a {
+.landing a,
+.landing button {
   display: inline-block;
   padding: 12px 24px;
   border-radius: 4px;
@@ -23,12 +24,11 @@
   background: #444;
   color: white;
 }
-.landing header a {
+.access button {
   padding: 8px 16px;
   background: #1e1e1e;
 }
-.landing header a:first-of-type {
-  width: 21%;
+.access button:first-of-type {
   text-align: left;
   background: none;
   color: black;
@@ -45,12 +45,12 @@
   font-size: 18px;
   margin: 20px auto;
 }
-.landing > a + a {
+.landing > a {
   background: none;
   border: 1px solid #bbb;
   color: #444;
 }
-.landing div {
+.landing #image {
   max-width: 1000px;
   margin: 20px auto;
   background: #d9d9d9;
@@ -61,7 +61,47 @@
   .landing i {
     display: none;
   }
-  .landing header a:first-of-type {
+  .access button:first-of-type {
     width: auto;
+  }
+}
+
+.access {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.landing header span {
+  margin-left: -7%;
+  background: white;
+}
+.landing header {
+  line-height: 17px;
+}
+.landing h1 {
+  max-width: 730px;
+  text-wrap: initial;
+}
+.landing p {
+  line-height: 22px;
+}
+.landing small {
+  font-size: 12px;
+}
+.landing > a {
+  background: white;
+  margin-left: 8px;
+}
+@media (max-width: 800px) {
+  .landing header {
+    justify-content: flex-end;
+    padding-inline: 12px;
+  }
+  .landing h1,
+  .landing p {
+    padding-inline: 16px;
+  }
+  .access button {
+    padding-inline: 10px;
   }
 }

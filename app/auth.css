@@ -178,3 +178,27 @@ form:has(.error) .digits span {
 .card footer a svg {
   flex-shrink: 0;
 }
+
+dialog.signin {
+  width: min(560px, calc(100vw - 32px));
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  font: 16px/24px "Geist Variable";
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.signin .card {
+  box-shadow: none;
+}
+.signin::backdrop {
+  background: #ffffff80;
+  backdrop-filter: blur(18px);
+}
+.signin.welcome::backdrop {
+  background: #fffc;
+  backdrop-filter: blur(4px);
+}
+.signin.welcome:before {
+  display: none;
+}
