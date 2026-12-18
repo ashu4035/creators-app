@@ -8,21 +8,11 @@ import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
 import { LinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 const palette = {
   Purple: "#592eff",
-  Charcoal: "#353241",
-  Orange: "#f67521",
-  Red: "#db332e",
+  Charcoal: "#000100",
+  Orange: "#ff4d00",
+  Red: "#e9281f",
 };
-function Gallery() {
-  return (
-    <div className="gallery">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i}>
-          <ImageSquare size={14} />
-        </span>
-      ))}
-    </div>
-  );
-}
+import Site from "./Site";
 export default function Preview({ name, user, photo }) {
   const [font, choose] = useState("Geist"),
     [color, tint] = useState("Purple");
@@ -38,62 +28,12 @@ export default function Preview({ name, user, photo }) {
       <h1>Here's your website</h1>
       <p>Preview and customize the look — you can always change this later.</p>
       <div className="builder">
-        <article
-          className="panel site"
-          style={{ "--accent": palette[color], fontFamily: font + " Variable" }}
-        >
-          <div className="address">● ● ●　　 creators.app/{user}</div>
-          <div className="between">
-            <b>Home　　 Exclusive</b>
-            <span>
-              Log In　 <strong>Join</strong>
-            </span>
-          </div>
-          <div className="feed">
-            <div>
-              <img className="cover" alt="" src="/cover.jpg" />
-              <img className="portrait" src={photo} alt="" />
-              <h2>{name}</h2>
-              <p>
-                Yoga teacher & wellness coach · slow living advocate. Sharing
-                what’s helping me build a life that feels good, one mindful step
-                at a time
-              </p>
-              <strong>Send Enquiry</strong>　 Connect<h3>Highlights</h3>Yoga　　
-              Recipes　　 Studio　　 Q&A
-            </div>
-            <div>
-              <strong>All</strong>　 Members Only　　 Public<h4>Recent</h4>
-              Pinned　　 1h ago
-              <Gallery />
-              Sunday market haul + what’s in my studio bag this week
-              <hr />
-              2h ago
-              <p>
-                Three things I wish someone told me before my first year of
-                teaching yoga: your body will not look like your students’
-                bodies, rest is a practice not a reward, and the...
-              </p>
-              <hr />
-              5h ago
-              <Gallery />
-              Studio shoot
-            </div>
-            <div>
-              <div className="event">
-                UPCOMING EVENT<h3>Live Q&A: Building a mindful practice</h3>Sun,
-                Aug 24 · 7:00 PM
-              </div>
-              <h3>Exclusive content</h3>
-              <strong>Join</strong>
-            </div>
-          </div>
-        </article>
+        <Site {...{ name, user, photo, font }} accent={palette[color]} />
         <div className="stack">
           <section className="panel stack">
             <h2>Make it yours</h2>
             <p>Pick a look for your site. You can change this anytime.</p>Color
-            <div className="row">
+            <div className="swatches">
               {Object.entries(palette).map(([key, bg]) => (
                 <button
                   key={key}
@@ -114,7 +54,8 @@ export default function Preview({ name, user, photo }) {
                 style={{ fontFamily: f + " Variable" }}
                 onClick={() => choose(f)}
               >
-                Aa　　 {f}
+                <span>Aa</span>
+                {f}
               </button>
             ))}
           </section>
@@ -145,4 +86,3 @@ export default function Preview({ name, user, photo }) {
     </main>
   );
 }
-

@@ -24,8 +24,19 @@ test("new account through website preview", async ({ page }) => {
   await page.getByPlaceholder("Last name").fill("Kapoor");
   await page.getByPlaceholder("Choose a username").fill("aanya");
   await page.locator("input[type=file]").setInputFiles("public/cover.jpg");
+  await page.getByLabel("Zoom").fill("1.75");
+  await page.screenshot({ path: test.info().outputPath("crop.png") });
   await page.getByText("Save Photo").click();
   await page.getByText("Continue", { exact: true }).click();
+  await expect(page.getByText("Subscribe", { exact: true })).toHaveCount(2);
+  await expect(page.locator(".cover")).toHaveCSS("width", "211px");
+  await page.screenshot({
+    path: test.info().outputPath("preview.png"),
+    fullPage: true,
+  });
+  await page.getByText("Members Only").click();
+  await expect(page.locator(".gallery")).toHaveCount(0);
+  await page.getByText("All", { exact: true }).click();
   await page.getByText("Orange").click();
   await fits(page);
   await page.getByText("Skip to Dashboard").click();
@@ -153,4 +164,13 @@ test("time menus show occupied and selected hours and support keyboard input", a
   await page.screenshot({ path: info.outputPath("copy.png") });
   await page.getByText("Weekly hours").click();
   await expect(dialog).toHaveCount(0);
+});
+
+test("landing opens and dismisses sign-in", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByText("Join as a Creator").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
