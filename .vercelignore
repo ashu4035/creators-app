@@ -1,0 +1,9 @@
+.ref
+test-results
+playwright-report
+.env*
+tests
+AGENTS.md
+.git
+.next
+node_modules
