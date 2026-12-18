@@ -90,12 +90,46 @@
   background: #2b2b2b;
   font-size: 12px;
 }
-.account {
+.accountMenu {
   margin-top: auto;
+  position: relative;
+  flex: none;
+}
+.box .accountArrows {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  color: #606070;
+}
+.accountOptions {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  width: 100%;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 6px 22px #19192320;
+}
+.accountOptions button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  font-size: 14px;
+  border-radius: 7px;
+}
+.accountOptions button:hover, .accountOptions button:focus-visible {
+  background: var(--soft);
+}
+.account {
+  margin-top: 0;
   font-size: 14px;
   font-weight: 600;
 }
 .account p {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11px;
   font-weight: 400;
   margin-top: 4px;

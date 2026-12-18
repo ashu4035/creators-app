@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CaretUp } from "@phosphor-icons/react/dist/csr/CaretUp";
 import { House } from "@phosphor-icons/react/dist/csr/House";
 import { Calendar } from "@phosphor-icons/react/dist/csr/Calendar";
 import { ChatCircleDots } from "@phosphor-icons/react/dist/csr/ChatCircleDots";
@@ -31,6 +32,20 @@ const groups = {
   ],
 };
 export function Shell({ children, navigate, toast }) {
+  const [accountOpen, setAccountOpen] = useState(false);
+  const account = useRef(null);
+  useEffect(() => {
+    if (!accountOpen) return;
+    function outside(event) {
+      if (!account.current?.contains(event.target)) setAccountOpen(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [accountOpen]);
   const [open, toggle] = useState(false),
     [creator, set] = useState({ user: "aanya", name: "Karina Dang" });
   useEffect(() => {
@@ -38,6 +53,7 @@ export function Shell({ children, navigate, toast }) {
     if (data) set(JSON.parse(data));
   }, []);
   function go(page) {
+    setAccountOpen(false);
     toggle(false);
     navigate(page);
   }
@@ -98,24 +114,48 @@ export function Shell({ children, navigate, toast }) {
             ))}
           </section>
         ))}
-        <button
-          className="row box account"
-          title="Sign out"
-          onClick={() => go("logout")}
+        <div
+          className="accountMenu"
+          ref={account}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setAccountOpen(false);
+              account.current.querySelector(".account").focus();
+            }
+          }}
         >
-          <b className="avatar">
-            {creator.name
-              .split(" ")
-              .map((x) => x[0])
-              .join("")
-              .slice(0, 2)}
-          </b>
-          <span>
-            {creator.name}
-            <p>karinadang.design@gmail.com</p>
-          </span>
-          <CaretDown />
-        </button>
+          <button
+            className="row box account"
+            aria-label="Account options"
+            aria-expanded={accountOpen}
+            onClick={() => setAccountOpen(!accountOpen)}
+          >
+            <b className="avatar">
+              {creator.name
+                .split(" ")
+                .map((x) => x[0])
+                .join("")
+                .slice(0, 2)}
+            </b>
+            <span>
+              {creator.name}
+              <p>karinadang.design@gmail.com</p>
+            </span>
+            <span className="accountArrows" aria-hidden="true">
+              <CaretUp size={16} />
+              <CaretDown size={16} />
+            </span>
+          </button>
+          {accountOpen && (
+            <div className="accountOptions">
+              <button onClick={() => go("profile")}>Website preview</button>
+              <button onClick={() => go("availability")}>
+                Availability &amp; pricing
+              </button>
+              <button onClick={() => go("logout")}>Sign out</button>
+            </div>
+          )}
+        </div>
       </aside>
       <main className="workspace">{children}</main>
     </div>
