@@ -41,8 +41,9 @@ test("new account through website preview", async ({ page }) => {
   for (const color of ["Purple", "Charcoal", "Red", "Orange"]) {
     await page.getByText(color, { exact: true }).click();
     await expect(badge).toHaveCSS("color", "rgb(255, 255, 255)");
-    await expect(badge).toHaveCSS("font-size", "11px");
-    await expect(badge).toHaveCSS("height", "22px");
+    await expect(badge).toHaveCSS("font-size", "6.04px");
+    await expect(badge).toHaveCSS("font-weight", "600");
+    await expect(badge).toHaveCSS("height", "13.5px");
   }
   await fits(page);
   await page.getByText("Skip to Dashboard").click();

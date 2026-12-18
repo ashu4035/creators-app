@@ -341,24 +341,25 @@
 .event small {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 3.3px;
   color: white;
-  background: #17112dcc;
-  padding: 4px 7px;
-  border-radius: 4px;
-  font-size: 11px;
-  line-height: 14px;
+  background: #ffffff24;
+  padding: 2.75px 5.5px;
+  border-radius: 4.4px;
+  font-family: "Geist Variable", sans-serif;
+  font-size: 6.04px;
+  line-height: 8px;
   font-weight: 600;
 }
 .event small:before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 3.3px;
+  height: 3.3px;
   border-radius: 50%;
-  background: #ff8585;
+  background: #ff6666;
 }
 .event h3 {
-  margin: 45px 0 4px;
+  margin: 53.5px 0 4px;
   font-size: 11px;
   line-height: 14px;
 }
