@@ -36,7 +36,7 @@ const fixtures = [
   ["Ananya Rao", "Wed", 7, "6:00 – 6:15 PM"],
   ["Meera Iyer", "Sat", 10, "12:00 – 12:30 PM"],
 ];
-const calls = fixtures.map(
+const demoCalls = fixtures.map(
   ([name, day, date, time, handle, history, expiry, message], id) => ({
     id,
     name,
@@ -141,21 +141,24 @@ export function Reminder({ model }) {
         </button>
       </Modal>
     );
-  if (!notice) return null;
+  if (!notice || (model.items && !model.next)) return null;
+  const caller = model.next || demoCalls[2];
   return (
     <section className="panel stack reminder" aria-label="Call reminder">
       <div className="reminderHeader">
-        {avatar(calls[2])}
+        {avatar(caller)}
         <div aria-live="polite">
           <small className={live ? "error" : ""}>
             {live ? "● LIVE NOW" : "STARTS IN " + minutes + " MIN"}
           </small>
           <h3>
             {live
-              ? "Kabir is waiting — your call has started"
-              : "Your call with Kabir is coming up"}
+              ? caller.first + " is waiting — your call has started"
+              : "Your call with " + caller.first + " is coming up"}
           </h3>
-          <p>Kabir Singh · Video · 30 min</p>
+          <p>
+            {caller.name} · {caller.kind}
+          </p>
         </div>
         <button
           aria-label="Close reminder"
@@ -252,7 +255,10 @@ function Decline({ call, close, confirm }) {
         </span>
       </label>
       <div className="note">
-        {first} gets {price} back automatically. The slot opens up for others.
+        {call.email
+          ? "No payment was collected."
+          : first + " gets " + price + " back automatically."}{" "}
+        The slot opens up for others.
       </div>
       <div className="row end">
         <button className="btn light" onClick={close}>
@@ -284,6 +290,8 @@ function avatar(c) {
 }
 export default function Calls({ model, manage, toast }) {
   const { records, update, phase, minutes, countdown, join, alert } = model;
+  const calls = model.items || demoCalls;
+  const activeId = model.items ? model.next?.id : 2;
   const [modal, open] = useState(""),
     [current, select] = useState(calls[0]),
     [menu, toggle] = useState(null);
@@ -291,21 +299,25 @@ export default function Calls({ model, manage, toast }) {
     upcoming = calls
       .filter(
         (c) =>
-          (!c.expiry && !records[c.id] && !(c.id === 2 && phase === "ended")) ||
+          (!c.expiry &&
+            !records[c.id] &&
+            !(c.id === activeId && phase === "ended")) ||
           records[c.id]?.status === "accepted",
       )
-      .sort((a, b) => a.date - b.date);
+      .sort((a, b) => (model.items ? a.start - b.start : a.date - b.date));
   const close = () => open(""),
     live = phase === "live",
     ready = phase === "soon" || live,
     next = upcoming[0];
-  function act(c, status, extra) {
-    update({ [c.id]: { status, ...extra } });
+  async function act(c, status, extra) {
+    if ((await update({ [c.id]: { status, ...extra } })) === false) return;
     close();
     toast(
       status === "accepted"
         ? "Request accepted · " + c.name
-        : "Request declined · " + c.first + " is refunded " + c.price,
+        : model.items
+          ? "Request declined · " + c.first
+          : "Request declined · " + c.first + " is refunded " + c.price,
       status === "declined" ? c.id : null,
     );
   }
@@ -358,12 +370,34 @@ export default function Calls({ model, manage, toast }) {
                 <Broadcast size={19} aria-hidden="true" />
                 <div>
                   Total {label}
-                  <h3>1,000</h3>
+                  <h3>
+                    {model.items
+                      ? calls.filter(
+                          (b) =>
+                            label === "bookings" ||
+                            (label === "video calls" && b.type === 0) ||
+                            (label === "audio calls" && b.type === 1),
+                        ).length
+                      : "1,000"}
+                  </h3>
                 </div>
               </div>
               <span>
-                <TrendUp size={17} aria-hidden="true" /> <strong>+12</strong>{" "}
-                from last week
+                {model.items ? (
+                  "Last 7 days · " +
+                  calls.filter(
+                    (b) =>
+                      b.created > Date.now() - 604800000 &&
+                      (label === "bookings" ||
+                        (label === "video calls" && !b.type) ||
+                        (label === "audio calls" && b.type)),
+                  ).length
+                ) : (
+                  <>
+                    <TrendUp size={17} aria-hidden="true" />{" "}
+                    <strong>+12</strong> from last week
+                  </>
+                )}
               </span>
             </section>
           ),
@@ -377,7 +411,9 @@ export default function Calls({ model, manage, toast }) {
           <div className="between">
             <b className="eyebrow">NEEDS YOUR RESPONSE　{pending.length}</b>
             <small>
-              Unanswered requests expire after 48h, or 2h before the call
+              {model.items
+                ? "Unanswered requests expire after 48h or at the call start"
+                : "Unanswered requests expire after 48h, or 2h before the call"}
             </small>
           </div>
           {pending.map((c) => (
@@ -391,7 +427,7 @@ export default function Calls({ model, manage, toast }) {
                       <span className="pill">{c.kind}</span>
                     </div>
                     <p>
-                      @{c.handle} · {c.history}
+                      {c.email || "@" + c.handle} · {c.history}
                     </p>
                   </div>
                 </div>
@@ -430,20 +466,20 @@ export default function Calls({ model, manage, toast }) {
                 <div>
                   <b>{c.name}</b>
                   <p>
-                    {c.id % 2 ? <Phone /> : <VideoCamera />} {c.time} · {c.kind}{" "}
-                    · {c.price}
+                    {(c.type ?? c.id % 2) ? <Phone /> : <VideoCamera />}{" "}
+                    {c.time} · {c.kind} · {c.price}
                   </p>
                 </div>
                 <div className="row more">
-                  {c.id === 2 && phase === "soon" && (
+                  {c.id === activeId && phase === "soon" && (
                     <span className="pill countdown">
                       <Clock /> Starts in {countdown}
                     </span>
                   )}
-                  {c.id === 2 && live && (
+                  {c.id === activeId && live && (
                     <span className="pill liveBadge">● Live</span>
                   )}
-                  {c.id === 2 && ready ? (
+                  {c.id === activeId && ready ? (
                     <button
                       className={"btn " + (live ? "red" : "")}
                       onClick={enter}
@@ -452,7 +488,7 @@ export default function Calls({ model, manage, toast }) {
                     </button>
                   ) : (
                     <button onClick={() => details(c)}>
-                      {c.id === 2 ? "Starts in " + countdown : "Details"}
+                      {c.id === activeId ? "Starts in " + countdown : "Details"}
                     </button>
                   )}
                   <button
@@ -483,10 +519,10 @@ export default function Calls({ model, manage, toast }) {
             <section className="panel stack next">
               <div className="between">
                 <span className="nextLabel">
-                  {next.id === 2 && live ? "Live now" : "Next call"}
+                  {next.id === activeId && live ? "Live now" : "Next call"}
                 </span>
                 <span>
-                  {next.id === 2
+                  {next.id === activeId
                     ? live
                       ? minutes === 0
                         ? "Started now"
@@ -507,27 +543,33 @@ export default function Calls({ model, manage, toast }) {
               </div>
               <button
                 className={"btn " + (live ? "red" : "light")}
-                disabled={next.id !== 2 || !ready}
+                disabled={next.id !== activeId || !ready}
                 onClick={enter}
               >
-                {next.id === 2 && live ? "Join now" : "Join call"}
+                {next.id === activeId && live ? "Join now" : "Join call"}
               </button>
               <small>
-                {next.id === 2 && live
-                  ? "Kabir is waiting for you."
-                  : next.id === 2 && ready
-                    ? "Check your camera and mic in the lobby before Kabir joins."
+                {next.id === activeId && live
+                  ? next.first + " is waiting for you."
+                  : next.id === activeId && ready
+                    ? model.items
+                      ? "Opens Jitsi in a new tab."
+                      : "Check your camera and mic in the lobby before Kabir joins."
                     : "You can join 10 minutes before the call."}
               </small>
             </section>
           )}
-          <div className="panel row ai">
-            <Sparkle size={16} />
-            <span>Your AI agent spoke with 2 brands — Zomato and Lenskart</span>
-            <button onClick={() => open("brands")}>
-              View all <CaretRight size={12} />
-            </button>
-          </div>
+          {!model.items && (
+            <div className="panel row ai">
+              <Sparkle size={16} />
+              <span>
+                Your AI agent spoke with 2 brands — Zomato and Lenskart
+              </span>
+              <button onClick={() => open("brands")}>
+                View all <CaretRight size={12} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
       {modal === "details" && (
@@ -536,11 +578,16 @@ export default function Calls({ model, manage, toast }) {
             {avatar(current)}
             <div>
               <h2>{current.name}</h2>
-              {current.handle && <p>@{current.handle} · Fan since Aug 2026</p>}
+              {current.handle && (
+                <p>
+                  {current.email ||
+                    "@" + current.handle + " · Fan since Aug 2026"}
+                </p>
+              )}
               {current.history && (
                 <div className="detailTags">
                   <span className="pill">{current.history}</span>
-                  {pending.includes(current) && (
+                  {pending.some((b) => b.id === current.id) && (
                     <Deadline hours={current.expiry} />
                   )}
                 </div>
@@ -554,10 +601,14 @@ export default function Calls({ model, manage, toast }) {
             [
               "Call",
               current.kind.replace(" ·", " call ·"),
-              current.id % 2 ? Phone : VideoCamera,
+              (current.type ?? current.id % 2) ? Phone : VideoCamera,
             ],
-            ["When", current.when + " IST", Calendar],
-            ["Payment", current.price + " paid", CreditCard],
+            ["When", current.when + " " + (current.zone || "IST"), Calendar],
+            [
+              "Payment",
+              current.price + (model.items ? " · Not collected" : " paid"),
+              CreditCard,
+            ],
           ].map(([key, text, Icon]) => (
             <div className="detailField" key={key}>
               <Icon size={16} />
@@ -566,22 +617,24 @@ export default function Calls({ model, manage, toast }) {
                 <b>{text}</b>
                 {key === "When" &&
                   current.id === 0 &&
-                  pending.includes(current) && (
+                  pending.some((b) => b.id === current.id) && (
                     <p>
                       1 other request for this time — the first one you accept
                       gets the slot
                     </p>
                   )}
-                {key === "Payment" && pending.includes(current) && (
-                  <p>
-                    Held safely until you accept. Refunded to {current.first}{" "}
-                    automatically if you decline.
-                  </p>
-                )}
+                {key === "Payment" &&
+                  !model.items &&
+                  pending.some((b) => b.id === current.id) && (
+                    <p>
+                      Held safely until you accept. Refunded to {current.first}{" "}
+                      automatically if you decline.
+                    </p>
+                  )}
               </div>
             </div>
           ))}
-          {pending.includes(current) && (
+          {pending.some((b) => b.id === current.id) && (
             <>
               <div className="note">
                 Message from {current.first}
@@ -608,12 +661,15 @@ export default function Calls({ model, manage, toast }) {
           </p>
           <button
             className="btn red"
-            onClick={() => {
-              update(
-                Object.fromEntries(
-                  upcoming.map((c) => [c.id, { status: "cancelled" }]),
-                ),
-              );
+            onClick={async () => {
+              if (
+                (await update(
+                  Object.fromEntries(
+                    upcoming.map((c) => [c.id, { status: "cancelled" }]),
+                  ),
+                )) === false
+              )
+                return;
               close();
               toast("Upcoming calls cancelled");
             }}
@@ -632,10 +688,18 @@ export default function Calls({ model, manage, toast }) {
           ) : (
             <>
               <h2>Past calls</h2>
-              <p>Rohan Mehta · Voice · 15 min · ₹800</p>
+              {!model.items && <p>Rohan Mehta · Voice · 15 min · ₹800</p>}
+              {model.items &&
+                !calls.some((c) =>
+                  ["declined", "cancelled", "completed", "expired"].includes(
+                    records[c.id]?.status,
+                  ),
+                ) && <p>No past calls.</p>}
               {calls
                 .filter((c) =>
-                  ["declined", "cancelled"].includes(records[c.id]?.status),
+                  ["declined", "cancelled", "completed", "expired"].includes(
+                    records[c.id]?.status,
+                  ),
                 )
                 .map((c) => (
                   <p key={c.id}>

@@ -38,6 +38,7 @@ export default function Availability({
   save,
   navigate,
   pricing,
+  account,
   edit,
   setEdit,
 }) {
@@ -70,7 +71,7 @@ export default function Availability({
           </select>
           <button
             className="btn"
-            disabled={saving || !dirty}
+            disabled={saving || (!dirty && !(account && !account.schedule))}
             aria-busy={saving}
             onClick={() => save()}
           >
@@ -212,6 +213,7 @@ export default function Availability({
       )}
       {calendar && (
         <Calendar
+          account={account}
           blocks={data.blocks}
           close={() => show(false)}
           add={(b) => {

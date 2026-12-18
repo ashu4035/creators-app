@@ -31,13 +31,13 @@ const groups = {
     [BookOpen, "Learn & Earn"],
   ],
 };
-export function Shell({ children, navigate, toast }) {
+export function Shell({ children, navigate, toast, account }) {
   const [accountOpen, setAccountOpen] = useState(false);
-  const account = useRef(null);
+  const menuRef = useRef(null);
   useEffect(() => {
     if (!accountOpen) return;
     function outside(event) {
-      if (!account.current?.contains(event.target)) setAccountOpen(false);
+      if (!menuRef.current?.contains(event.target)) setAccountOpen(false);
     }
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
@@ -47,11 +47,12 @@ export function Shell({ children, navigate, toast }) {
     };
   }, [accountOpen]);
   const [open, toggle] = useState(false),
-    [creator, set] = useState({ user: "aanya", name: "Karina Dang" });
+    [fallback, set] = useState({ user: "aanya", name: "Karina Dang" });
   useEffect(() => {
     const data = localStorage.getItem("creator");
     if (data) set(JSON.parse(data));
   }, []);
+  const creator = account?.profile || fallback;
   function go(page) {
     setAccountOpen(false);
     toggle(false);
@@ -109,18 +110,18 @@ export function Shell({ children, navigate, toast }) {
               >
                 <Icon />
                 {label}
-                {label === "Brands & Work" && <em>3</em>}
+                {!account && label === "Brands & Work" && <em>3</em>}
               </button>
             ))}
           </section>
         ))}
         <div
           className="accountMenu"
-          ref={account}
+          ref={menuRef}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               setAccountOpen(false);
-              account.current.querySelector(".account").focus();
+              menuRef.current.querySelector(".account").focus();
             }
           }}
         >
@@ -139,7 +140,7 @@ export function Shell({ children, navigate, toast }) {
             </b>
             <span>
               {creator.name}
-              <p>karinadang.design@gmail.com</p>
+              <p>{account?.email || "karinadang.design@gmail.com"}</p>
             </span>
             <span className="accountArrows" aria-hidden="true">
               <CaretUp size={16} />

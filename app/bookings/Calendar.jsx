@@ -30,8 +30,14 @@ export function dates({ start, end }) {
           : format(end).slice(5)))
   );
 }
-export default function Calendar({ blocks, add, close }) {
-  const [month, move] = useState(9),
+export default function Calendar({ blocks, add, close, account }) {
+  const now = new Date(),
+    today = account
+      ? Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+      : demoToday;
+  const [month, move] = useState(
+      account ? (now.getFullYear() - 2026) * 12 + now.getMonth() : 9,
+    ),
     [start, from] = useState(),
     [end, to] = useState(),
     [note, write] = useState("");
@@ -40,12 +46,32 @@ export default function Calendar({ blocks, add, close }) {
     offset = (new Date(first).getUTCDay() + 6) % 7;
   const until = end || start,
     overlaps = blocks.some((b) => start <= b.end && until >= b.start);
-  const conflicts = [
-    [21, "Ananya Rao", "6:00 PM · Voice"],
-    [22, "Mamaearth", "2:00 PM · Video"],
-  ].filter(
-    ([n]) => start <= Date.UTC(2026, 9, n) && Date.UTC(2026, 9, n) <= until,
-  );
+  const conflicts = account
+    ? account.bookings
+        .filter((b) => b.status === "accepted")
+        .map((b) => {
+          const local = new Date(b.start).toLocaleString("sv-SE", {
+            timeZone: account.schedule.zone.split(" ")[0],
+          });
+          return [
+            (Date.parse(local.slice(0, 10) + "T00:00Z") -
+              Date.UTC(2026, 9, 1)) /
+              day +
+              1,
+            b.name,
+            local.slice(11, 16) + " · " + (b.type ? "Voice" : "Video"),
+          ];
+        })
+        .filter(
+          ([n]) =>
+            start <= Date.UTC(2026, 9, n) && Date.UTC(2026, 9, n) <= until,
+        )
+    : [
+        [21, "Ananya Rao", "6:00 PM · Voice"],
+        [22, "Mamaearth", "2:00 PM · Video"],
+      ].filter(
+        ([n]) => start <= Date.UTC(2026, 9, n) && Date.UTC(2026, 9, n) <= until,
+      );
   return (
     <Modal
       className="wide daysDialog"
@@ -67,7 +93,7 @@ export default function Calendar({ blocks, add, close }) {
         <div className="between">
           <button
             aria-label="Previous month"
-            disabled={first <= demoToday}
+            disabled={first <= today}
             onClick={() => move(month - 1)}
           >
             <CaretLeft size={14} />
@@ -94,8 +120,7 @@ export default function Calendar({ blocks, add, close }) {
                 key={t}
                 style={i ? {} : { gridColumn: offset + 1 }}
                 disabled={
-                  t < demoToday ||
-                  blocks.some((b) => b.start <= t && b.end >= t)
+                  t < today || blocks.some((b) => b.start <= t && b.end >= t)
                 }
                 data-start={t === start}
                 data-end={t === until}
@@ -125,7 +150,8 @@ export default function Calendar({ blocks, add, close }) {
           <CalendarIcon size={14} />
           {format(start)}
           {until !== start && " – " + format(until)} ·{" "}
-          {(until - start) / day + 1} {until === start ? "day unavailable" : "days unavailable"}
+          {(until - start) / day + 1}{" "}
+          {until === start ? "day unavailable" : "days unavailable"}
         </b>
       )}
       {overlaps && (
@@ -148,7 +174,7 @@ export default function Calendar({ blocks, add, close }) {
             {conflicts.length === 1 ? "call falls" : "calls fall"} on these days
           </b>
           {conflicts.map(([n, name, time]) => (
-            <p key={n}>
+            <p key={n + name + time}>
               <strong>{name}</strong> {format(Date.UTC(2026, 9, n))} · {time}
             </p>
           ))}

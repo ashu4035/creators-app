@@ -7,6 +7,8 @@ import Availability, { defaults } from "./Availability";
 import Calls, { Reminder, useCalls } from "./Calls";
 import { applySlot, slotError } from "./Hours";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { api } from "../client";
+import { useAccountCalls } from "./useAccountCalls";
 import Modal from "../Modal";
 function DashboardSkeleton({ name }) {
   return (
@@ -37,7 +39,12 @@ function DashboardSkeleton({ name }) {
   );
 }
 export default function Bookings() {
-  const model = useCalls();
+  const demo = useCalls();
+  const [account, setAccount] = useState(null),
+    [failure, setFailure] = useState("");
+  const url = account?.profile
+    ? location.origin + "/book?user=" + account.profile.user
+    : "https://creator.link/aisha";
   const [page, route] = useState("intro"),
     [loading, setLoading] = useState(true),
     [name, setName] = useState("Aanya"),
@@ -48,30 +55,48 @@ export default function Bookings() {
     [saving, busy] = useState(false),
     [message, notify] = useState(null),
     [preview, show] = useState(false);
+  const real = useAccountCalls(account, setAccount, toast, page);
+  const model = account ? real : demo;
   const timer = useRef(),
     draftHours = edit ? applySlot(data.hours, edit) : data.hours,
     draft = { ...data, hours: draftHours },
     dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   useEffect(() => {
-    const stored = localStorage.getItem("schedule");
-    if (stored) {
-      store(JSON.parse(stored));
-      set(JSON.parse(stored));
+    let cancelled = false;
+    async function init() {
+      const [a] = await Promise.all([
+        api("me"),
+        new Promise((r) => setTimeout(r, 750)),
+      ]);
+      if (cancelled) return;
+      if (a && !a.profile) {
+        location.replace("/profile");
+        return;
+      }
+      setAccount(a);
+      const stored = a ? a.schedule : localStorage.getItem("schedule");
+      if (stored) {
+        store(a ? stored : JSON.parse(stored));
+        set(a ? stored : JSON.parse(stored));
+      }
+      const target = location.hash.slice(1);
+      route(
+        ["availability", "pricing", "calls", "intro"].includes(target)
+          ? target
+          : stored
+            ? "calls"
+            : "intro",
+      );
+      const creator =
+        a?.profile || JSON.parse(localStorage.getItem("creator") || "null");
+      if (creator?.name) setName(creator.name.split(" ")[0]);
+      setLoading(false);
     }
-    const target = location.hash.slice(1);
-    route(
-      ["availability", "pricing", "calls", "intro"].includes(target)
-        ? target
-        : stored
-          ? "calls"
-          : "intro",
+    init().catch(() =>
+      setFailure("Unable to load your dashboard. Refresh to retry."),
     );
-    const creator = JSON.parse(localStorage.getItem("creator") || "null");
-    if (creator?.name) setName(creator.name.split(" ")[0]);
-    // Simulate the initial dashboard fetch in this local preview.
-    const load = setTimeout(() => setLoading(false), 750);
     return () => {
-      clearTimeout(load);
+      cancelled = true;
       clearTimeout(timer.current);
     };
   }, []);
@@ -97,6 +122,12 @@ export default function Bookings() {
     );
   }
   function go(next) {
+    if (next === "logout" && account) {
+      api("logout")
+        .then(() => location.replace("/"))
+        .catch((e) => toast(e.message));
+      return;
+    }
     setEdit(null);
     ask("");
     if (next === "profile" || next === "logout") {
@@ -137,7 +168,8 @@ export default function Bookings() {
     ask("");
     await new Promise((resolve) => setTimeout(resolve, 700));
     try {
-      localStorage.setItem("schedule", JSON.stringify(draft));
+      if (account) setAccount(await api("schedule", { schedule: draft }));
+      else localStorage.setItem("schedule", JSON.stringify(draft));
       setEdit(null);
       store(draft);
       set(draft);
@@ -154,9 +186,11 @@ export default function Bookings() {
     }
   }
   return (
-    <Shell navigate={navigate} toast={toast}>
+    <Shell account={account} navigate={navigate} toast={toast}>
       <Reminder model={model} />
-      {loading ? (
+      {failure ? (
+        <p role="alert">{failure}</p>
+      ) : loading ? (
         <DashboardSkeleton name={name} />
       ) : page === "intro" ? (
         <Intro setup={() => navigate("availability")} />
@@ -173,6 +207,7 @@ export default function Bookings() {
         >
           <Availability
             {...{ data, dirty, saving, save, navigate, edit, setEdit }}
+            account={account}
             pricing={page === "pricing"}
             patch={(changes) => set({ ...data, ...changes })}
           />
@@ -217,24 +252,31 @@ export default function Bookings() {
           <div>
             <small>Your booking page</small>
             <br />
-            <b>creator.link/aisha</b>
+            <b>
+              {account
+                ? "/book?user=" + account.profile.user
+                : "creator.link/aisha"}
+            </b>
           </div>
           <button
             className="btn light"
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText(
-                  "https://creator.link/aisha",
-                );
+                await navigator.clipboard.writeText(url);
                 toast("Booking link copied");
               } catch {
-                toast("creator.link/aisha");
+                toast(url);
               }
             }}
           >
             Copy
           </button>
-          <button className="btn" onClick={() => show(true)}>
+          <button
+            className="btn"
+            onClick={() =>
+              account ? window.open(url, "_blank", "noopener") : show(true)
+            }
+          >
             <ArrowUpRight /> Open
           </button>
         </div>
@@ -271,9 +313,12 @@ export default function Bookings() {
           {message.text}
           {message.undoId !== null && (
             <button
-              onClick={() => {
-                model.update({ [message.undoId]: undefined });
-                toast("Request restored");
+              onClick={async () => {
+                if (
+                  (await model.update({ [message.undoId]: undefined })) !==
+                  false
+                )
+                  toast("Request restored");
               }}
             >
               Undo
