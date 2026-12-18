@@ -281,3 +281,9 @@
     width: 14px;
   }
 }
+.more .countdown {
+  background: #e7faef;
+  color: #24734b;
+  align-self: center;
+  white-space: nowrap;
+}

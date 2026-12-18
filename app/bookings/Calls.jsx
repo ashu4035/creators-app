@@ -56,45 +56,73 @@ const calls = fixtures.map(
 );
 export function useCalls() {
   const [records, set] = useState({}),
-    [phase, stage] = useState("later"),
+    [minutes, count] = useState(135),
     [notice, alert] = useState(false),
     [lobby, join] = useState(false);
   useEffect(() => {
     set(JSON.parse(localStorage.getItem("requests") || "{}"));
     const mode = new URLSearchParams(location.search).get("call");
-    if (["soon", "live"].includes(mode)) {
-      stage(mode);
-      alert(true);
+    const minute = 60000;
+    const demo = mode === "soon" || mode === "live";
+    const stored = Number(sessionStorage.getItem("kabirStart"));
+    const start = demo
+      ? Date.now() + (mode === "soon" ? 10 : 0) * minute
+      : stored || Date.now() + 135 * minute;
+    if (!demo) sessionStorage.setItem("kabirStart", String(start));
+    function tick() {
+      count(Math.ceil((start - Date.now()) / minute));
     }
-    const timers = [
-      setTimeout(
-        () => {
-          stage("soon");
-          alert(true);
-        },
-        mode === "soon" ? 0 : 125 * 60000,
-      ),
-      setTimeout(
-        () => {
-          stage("live");
-          alert(true);
-        },
-        mode === "soon" ? 600000 : 135 * 60000,
-      ),
-    ];
-    return () => timers.forEach(clearTimeout);
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
   }, []);
+  const phase =
+    minutes <= -30
+      ? "ended"
+      : minutes <= 0
+        ? "live"
+        : minutes <= 10
+          ? "soon"
+          : "later";
+  const countdown =
+    minutes > 60
+      ? Math.floor(minutes / 60) + "h " + (minutes % 60) + "m"
+      : minutes + " min";
+  useEffect(() => {
+    alert(phase === "soon" || phase === "live");
+    if (phase === "ended") join(false);
+  }, [phase]);
   function update(changes) {
     let next = { ...records, ...changes };
     localStorage.setItem("requests", JSON.stringify(next));
     set(next);
   }
-  return { records, update, phase, notice, alert, lobby, join };
+  return {
+    records,
+    update,
+    phase,
+    minutes,
+    countdown,
+    notice,
+    alert,
+    lobby,
+    join,
+  };
 }
 export function Reminder({ model }) {
-  const { phase, notice, alert, lobby, join, records } = model,
+  const { phase, minutes, notice, alert, lobby, join, records } = model,
     live = phase === "live";
-  if (records[2]?.status === "cancelled") return null;
+  const [snooze, remind] = useState(null);
+  useEffect(() => {
+    if (live || lobby) {
+      remind(null);
+      return;
+    }
+    if (!snooze) return;
+    const timer = setTimeout(() => alert(true), 300000);
+    return () => clearTimeout(timer);
+  }, [snooze, live, lobby, alert]);
+  if (records[2]?.status === "cancelled" || phase === "ended") return null;
   if (lobby)
     return (
       <Modal label="Call lobby" close={() => join(false)}>
@@ -111,7 +139,7 @@ export function Reminder({ model }) {
     <section className="panel stack reminder">
       <div className="between">
         <small className={live ? "error" : ""}>
-          {live ? "● LIVE NOW" : "STARTS IN 10 MIN"}
+          {live ? "● LIVE NOW" : "STARTS IN " + minutes + " MIN"}
         </small>
         <button onClick={() => alert(false)}>✕</button>
       </div>
@@ -126,7 +154,7 @@ export function Reminder({ model }) {
           className="btn light"
           onClick={() => {
             alert(false);
-            if (!live) setTimeout(() => alert(true), 300000);
+            if (!live) remind(Date.now());
           }}
         >
           {live ? "Dismiss" : "Remind me in 5 min"}
@@ -225,7 +253,7 @@ function avatar(c) {
   return <img width="24" height="24" alt="" src={"/fan" + c.id + ".webp"} />;
 }
 export default function Calls({ model, manage, toast }) {
-  const { records, update, phase, join, alert } = model;
+  const { records, update, phase, minutes, countdown, join, alert } = model;
   const [modal, open] = useState(""),
     [current, select] = useState(calls[0]),
     [menu, toggle] = useState(null);
@@ -233,7 +261,8 @@ export default function Calls({ model, manage, toast }) {
     upcoming = calls
       .filter(
         (c) =>
-          (!c.expiry && !records[c.id]) || records[c.id]?.status === "accepted",
+          (!c.expiry && !records[c.id] && !(c.id === 2 && phase === "ended")) ||
+          records[c.id]?.status === "accepted",
       )
       .sort((a, b) => a.date - b.date);
   const close = () => open(""),
@@ -373,16 +402,21 @@ export default function Calls({ model, manage, toast }) {
                   </p>
                 </div>
                 <div className="row more">
+                  {c.id === 2 && phase === "soon" && (
+                    <span className="pill countdown">
+                      <Clock /> Starts in {countdown}
+                    </span>
+                  )}
                   {c.id === 2 && ready ? (
                     <button
                       className={"btn " + (live ? "red" : "")}
                       onClick={enter}
                     >
-                      {live ? "Join now" : "Join"}
+                      <VideoCamera /> {live ? "Join now" : "Join"}
                     </button>
                   ) : (
                     <button onClick={() => details(c)}>
-                      {c.id === 2 ? "Starts in 2h 15m" : "Details"}
+                      {c.id === 2 ? "Starts in " + countdown : "Details"}
                     </button>
                   )}
                   <button
@@ -415,11 +449,11 @@ export default function Calls({ model, manage, toast }) {
                 Next call
                 <span>
                   {next.id === 2
-                    ? ready
-                      ? live
-                        ? "Started 2 min ago"
-                        : "in 10 min"
-                      : "in 2h 15m"
+                    ? live
+                      ? minutes === 0
+                        ? "Started now"
+                        : "Started " + -minutes + " min ago"
+                      : "in " + countdown
                     : next.day}
                 </span>
               </div>

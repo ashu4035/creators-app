@@ -13,9 +13,9 @@ Use Node 22 and npm. Run `npm ci`, then `npm run dev`. Open [localhost:3000](htt
 - Any other valid email opens registration. Choose a demo password with at least eight characters including a letter, digit and symbol. Use only sample data.
 - For mobile verification use **9876543210** and **482916**.
 - At `/profile`, enter first and last names, select a PNG or JPEG under 5 MB, crop and save. Try **taken** for username suggestions. Pick a color and font in the sample site preview. Both finish actions lead to the dashboard.
-- At `/bookings#intro`, select Set up bookings. Click a time to edit or remove it. Use + to add a block, then confirm the checkmark. Copy hours to another day or block October 20–22, 2026 to preview conflicts. Pricing and the back link exercise the unsaved-change guard. Save transfers you to the calls view. The Bookings sidebar item also opens calls.
+- At `/bookings#intro`, select Set up bookings. Click a time to edit or remove it. Use + to add a block, then confirm the checkmark. Copy hours to another day or block October 20–22, 2026 to preview conflicts. Pricing and the back link exercise the unsaved-change guard. Save keeps the current tab open and shows a green confirmation. Use the Bookings back link to open calls.
 - At `/bookings#calls`, open Priya’s details and decline to see the refund confirmation. Accept Rohan’s request to move it to Upcoming. The more menu has a separate confirmation before cancelling all upcoming calls.
-- Open `/bookings?call=soon#calls` or `/bookings?call=live#calls` to preview the reminder and join states immediately. The demo clock starts when the bookings route loads.
+- Open `/bookings?call=soon#calls` or `/bookings?call=live#calls` to preview the reminder and join states immediately. The demo call starts 2 hours and 15 minutes after the first dashboard visit in this browser tab. The reminder and join button appear 10 minutes before the call, and the timer survives refreshes.
 - Clear site storage for localhost to reset the sample schedule, creator preferences and request decisions.
 
 ## Scope
@@ -29,4 +29,5 @@ The website preview illustrates a subset of the sample feed. The dedicated Prici
 After a production build, run `npx playwright install chromium` and `npm test`. To use installed Chrome on PowerShell, run `$env:CHROME_CHANNEL='chrome'` before `npm test`. The suite starts a local server on port 3214, exercises both viewport sizes and captures screenshots in the ignored test-results directory.
 
 See [the style guide](STYLEGUIDE.md) for design values and responsive conventions.
+
 
