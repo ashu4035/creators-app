@@ -1,3 +1,63 @@
+.dashboardLoading p {
+  margin: 24px 0;
+  color: #606070;
+  font-size: 14px;
+}
+.dashboardLoading > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+.dashboardLoading > div > div {
+  padding: 20px;
+  height: 110px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.dashboardLoading > div > div:nth-child(n + 5) {
+  grid-column: span 2;
+  height: 380px;
+}
+.dashboardLoading i {
+  display: block;
+  border-radius: 5px;
+  background: #e3e1e7;
+  width: 44%;
+  height: 10px;
+  margin-bottom: 12px;
+}
+.dashboardLoading i:nth-child(odd) {
+  width: 64%;
+}
+.dashboardLoading i:first-child {
+  background: #dad7d2;
+}
+.dashboardLoading i:first-child:nth-last-child(2) {
+  width: min(90px, 100%);
+}
+.dashboardLoading i:nth-child(2):last-child {
+  width: min(60px, 100%);
+  height: 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dashboardLoading i {
+    animation: pulseDashboard 800ms ease-in-out infinite alternate;
+  }
+}
+@keyframes pulseDashboard {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (max-width: 720px) {
+  .dashboardLoading > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .dashboardLoading > div > div:nth-child(n + 5) {
+    height: 200px;
+  }
+}
 .dashboard {
   --rail: 260px;
   color: var(--ink);
@@ -119,7 +179,8 @@
   font-size: 14px;
   border-radius: 7px;
 }
-.accountOptions button:hover, .accountOptions button:focus-visible {
+.accountOptions button:hover,
+.accountOptions button:focus-visible {
   background: var(--soft);
 }
 .account {

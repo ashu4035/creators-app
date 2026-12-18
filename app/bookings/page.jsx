@@ -8,9 +8,39 @@ import Calls, { Reminder, useCalls } from "./Calls";
 import { applySlot, slotError } from "./Hours";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import Modal from "../Modal";
+function DashboardSkeleton({ name }) {
+  return (
+    <section
+      className="dashboardLoading"
+      aria-label="Loading dashboard"
+      aria-busy="true"
+    >
+      <h1>Good afternoon, {name}</h1>
+      <p>Here’s what’s happening with your page today.</p>
+      <div aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5].map((id) => (
+          <div key={id}>
+            <i />
+            <i />
+            {id >= 4 && (
+              <>
+                <i />
+                <i />
+                <i />
+                <i />
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 export default function Bookings() {
   const model = useCalls();
   const [page, route] = useState("intro"),
+    [loading, setLoading] = useState(true),
+    [name, setName] = useState("Aanya"),
     [edit, setEdit] = useState(null),
     [saved, store] = useState(defaults),
     [data, set] = useState(defaults),
@@ -36,7 +66,14 @@ export default function Bookings() {
           ? "calls"
           : "intro",
     );
-    return () => clearTimeout(timer.current);
+    const creator = JSON.parse(localStorage.getItem("creator") || "null");
+    if (creator?.name) setName(creator.name.split(" ")[0]);
+    // Simulate the initial dashboard fetch in this local preview.
+    const load = setTimeout(() => setLoading(false), 750);
+    return () => {
+      clearTimeout(load);
+      clearTimeout(timer.current);
+    };
   }, []);
   useEffect(() => {
     if (!dirty) return;
@@ -119,7 +156,9 @@ export default function Bookings() {
   return (
     <Shell navigate={navigate} toast={toast}>
       <Reminder model={model} />
-      {page === "intro" ? (
+      {loading ? (
+        <DashboardSkeleton name={name} />
+      ) : page === "intro" ? (
         <Intro setup={() => navigate("availability")} />
       ) : page === "calls" ? (
         <Calls
@@ -172,7 +211,7 @@ export default function Bookings() {
           </button>
         </Modal>
       )}
-      {page !== "intro" && (
+      {!loading && page !== "intro" && (
         <div className="floating row panel">
           <LinkSimple size={18} />
           <div>
