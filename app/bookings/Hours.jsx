@@ -19,27 +19,27 @@ function range([a, b]) {
     time(b)
   );
 }
-export default function Hours({ hours, change }) {
-  const [edit, set] = useState(null),
-    [anchor, attach] = useState(null),
+export function applySlot(hours, { i, index, a, b }) {
+  const slots = hours[i].filter((_, j) => j !== index);
+  if (a >= b || slots.some(([x, y]) => x < b && y > a)) return null;
+  return hours.map((day, j) =>
+    j === i ? [...slots, [a, b]].sort((x, y) => x[0] - y[0]) : day,
+  );
+}
+export const slotError = "Choose a later end time and avoid overlapping hours.";
+export default function Hours({ hours, change, edit, setEdit: set }) {
+  const [anchor, attach] = useState(null),
     [copy, open] = useState(null),
     [targets, pick] = useState([]);
   function replace(i, slots) {
     change(hours.map((h, j) => (j === i ? slots : h)));
-    set(null);
+    if (edit?.i === i) set(null);
   }
-  function confirm(i) {
-    let { index, a, b } = edit;
-    const slots = hours[i].filter((_, j) => j !== index);
-    if (a >= b || slots.some(([x, y]) => x < b && y > a))
-      return set({
-        ...edit,
-        error: "Choose a later end time and avoid overlapping hours.",
-      });
-    replace(
-      i,
-      [...slots, [a, b]].sort((x, y) => x[0] - y[0]),
-    );
+  function confirm() {
+    const next = applySlot(hours, edit);
+    if (!next) return set({ ...edit, error: slotError });
+    change(next);
+    set(null);
   }
   const same = days.map(
     (_, i) =>
@@ -78,7 +78,7 @@ export default function Hours({ hours, change }) {
               <p>Unavailable</p>
             )}
             {edit?.i === i ? (
-              <div>
+              <div className="slotDraft">
                 <div className="row editor">
                   <TimePicker
                     slots={hours[i]}
@@ -97,7 +97,7 @@ export default function Hours({ hours, change }) {
                   <button
                     className="btn"
                     aria-label="Confirm hours"
-                    onClick={() => confirm(i)}
+                    onClick={confirm}
                   >
                     <Check />
                   </button>

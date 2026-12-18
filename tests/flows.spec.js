@@ -74,7 +74,7 @@ test("setup, edit, copy, guard changes, save and decline", async ({ page }) => {
   await page.locator(".copy").first().click();
   await page.getByRole("dialog").getByText("Tuesday").click();
   await click("Copy to Tuesday");
-  await click("Pricing →");
+  await click("Pricing");
   await click("Stay on Availability");
   await click("Add unavailable days");
   await click("20");
@@ -84,6 +84,9 @@ test("setup, edit, copy, guard changes, save and decline", async ({ page }) => {
     .getByRole("button", { name: "Add unavailable days" })
     .click();
   await click("Save availability");
+  await expect(page.getByText("Saving…")).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Availability saved");
+  await page.locator(".availability > .back").click();
   await click("View details");
   await page.getByRole("dialog").getByText("Decline", { exact: true }).click();
   await click("Decline request");
@@ -180,4 +183,30 @@ test("landing opens and dismisses sign-in", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("protect unfinished hours when leaving or changing tabs", async ({
+  page,
+}) => {
+  await page.goto("/bookings#availability");
+  const back = page.locator(".availability > .back");
+  const add = page.getByLabel("Add hours for Wednesday");
+  await add.click();
+  const slot = await page.locator(".day").nth(2).locator(".slot").boundingBox();
+  const editor = await page.locator(".editor").boundingBox();
+  expect(editor.y).toBeGreaterThan(slot.y + slot.height);
+  await back.click();
+  await page.getByText("Keep editing").click();
+  await page.getByRole("button", { name: "Pricing", exact: true }).click();
+  await page.getByRole("dialog").getByText("Save availability").click();
+  await expect(page.getByText(/Video · 30 min/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Availability", exact: true }).click();
+  await expect(page.locator(".day").nth(2).locator(".slot.add")).toBeVisible();
+  await expect(
+    page.locator(".day").nth(2).locator(".slot:not(.add)"),
+  ).toHaveCount(2);
+  await page.getByLabel("Sunday").click();
+  await back.click();
+  await page.getByText("Discard").click();
+  await expect(page.getByText("Manage availability & Pricing")).toBeVisible();
 });

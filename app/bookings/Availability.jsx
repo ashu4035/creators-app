@@ -1,3 +1,5 @@
+import { Calendar as CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { CurrencyCircleDollar } from "@phosphor-icons/react/dist/csr/CurrencyCircleDollar";
 import { useState } from "react";
 import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import Calendar, { dates, initialBreak } from "./Calendar";
@@ -36,6 +38,8 @@ export default function Availability({
   save,
   navigate,
   pricing,
+  edit,
+  setEdit,
 }) {
   const [calendar, show] = useState(false);
   return (
@@ -45,7 +49,7 @@ export default function Availability({
       </button>
       <header className="between">
         <div>
-          <h1>{pricing ? "Pricing" : "Availability"}</h1>
+          <h1>Availability &amp; pricing</h1>
           <p>Set when people can book you, and what your calls cost.</p>
         </div>
         <div className="row tools">
@@ -67,7 +71,8 @@ export default function Availability({
           <button
             className="btn"
             disabled={saving || !dirty}
-            onClick={() => save("calls")}
+            aria-busy={saving}
+            onClick={() => save()}
           >
             {saving
               ? "Saving…"
@@ -77,6 +82,24 @@ export default function Availability({
           </button>
         </div>
       </header>
+      <nav aria-label="Booking settings" className="row settingsTabs">
+        <button
+          className="row"
+          aria-pressed={!pricing}
+          onClick={() => navigate("availability")}
+        >
+          <CalendarIcon size={15} />
+          Availability
+        </button>
+        <button
+          className="row"
+          aria-pressed={pricing}
+          onClick={() => navigate("pricing")}
+        >
+          <CurrencyCircleDollar size={15} />
+          Pricing
+        </button>
+      </nav>
       {pricing ? (
         <section className="panel stack">
           {["Video · 30 min", "Voice · 15 min"].map((x, i) => (
@@ -96,17 +119,16 @@ export default function Availability({
               />
             </label>
           ))}
-          <button className="back" onClick={() => navigate("availability")}>
-            Back to Availability
-          </button>
         </section>
       ) : (
         <div className="split">
           <div className="stack">
-            <Hours hours={data.hours} change={(hours) => patch({ hours })} />
-            <button className="back" onClick={() => navigate("pricing")}>
-              Pricing →
-            </button>
+            <Hours
+              edit={edit}
+              setEdit={setEdit}
+              hours={data.hours}
+              change={(hours) => patch({ hours })}
+            />
           </div>
           <div className="stack settings">
             <section className="panel stack">

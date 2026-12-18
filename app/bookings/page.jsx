@@ -5,10 +5,13 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Shell, Intro } from "./Shell";
 import Availability, { defaults } from "./Availability";
 import Calls, { Reminder, useCalls } from "./Calls";
+import { applySlot, slotError } from "./Hours";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import Modal from "../Modal";
 export default function Bookings() {
   const model = useCalls();
   const [page, route] = useState("intro"),
+    [edit, setEdit] = useState(null),
     [saved, store] = useState(defaults),
     [data, set] = useState(defaults),
     [pending, ask] = useState(""),
@@ -16,7 +19,9 @@ export default function Bookings() {
     [message, notify] = useState(""),
     [preview, show] = useState(false);
   const timer = useRef(),
-    dirty = JSON.stringify(data) !== JSON.stringify(saved);
+    draftHours = edit ? applySlot(data.hours, edit) : data.hours,
+    draft = { ...data, hours: draftHours },
+    dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   useEffect(() => {
     const stored = localStorage.getItem("schedule");
     if (stored) {
@@ -48,6 +53,7 @@ export default function Bookings() {
     timer.current = setTimeout(() => notify(""), 3200);
   }
   function go(next) {
+    setEdit(null);
     ask("");
     if (next === "profile" || next === "logout") {
       setTimeout(
@@ -57,7 +63,7 @@ export default function Bookings() {
       return;
     }
     route(next);
-    history.replaceState(null, "", "#" + next);
+    if (location.hash !== "#" + next) history.pushState(null, "", "#" + next);
     window.scrollTo(0, 0);
   }
   function navigate(next) {
@@ -77,13 +83,21 @@ export default function Bookings() {
     return () => window.removeEventListener("hashchange", syncHash);
   });
   async function save(next) {
+    if (!draftHours) {
+      ask("");
+      setEdit({ ...edit, error: slotError });
+      document.querySelector(".slotDraft")?.scrollIntoView({ block: "center" });
+      return;
+    }
     busy(true);
     ask("");
     await new Promise((resolve) => setTimeout(resolve, 700));
     try {
-      localStorage.setItem("schedule", JSON.stringify(data));
-      store(data);
-      go(next);
+      localStorage.setItem("schedule", JSON.stringify(draft));
+      setEdit(null);
+      store(draft);
+      set(draft);
+      if (next) go(next);
       toast(
         page === "pricing"
           ? "Pricing saved"
@@ -112,19 +126,25 @@ export default function Bookings() {
           style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
         >
           <Availability
-            {...{ data, dirty, saving, save, navigate }}
+            {...{ data, dirty, saving, save, navigate, edit, setEdit }}
             pricing={page === "pricing"}
             patch={(changes) => set({ ...data, ...changes })}
           />
         </fieldset>
       )}
       {pending && (
-        <Modal label="Unsaved changes" close={() => ask("")}>
+        <Modal
+          className="unsaved"
+          label="Unsaved changes"
+          close={() => ask("")}
+        >
           <h2>Save changes to {page}?</h2>
           <p>
             {pending === "pricing"
               ? "You changed your weekly hours. Save them before you switch to Pricing, or they’ll be lost."
-              : "If you leave now, these changes won’t be saved."}
+              : page === "availability"
+                ? "You changed your weekly hours. If you leave now, these changes won’t be saved."
+                : "You changed your prices. If you leave now, these changes won’t be saved."}
           </p>
           <div className="row">
             <button
@@ -199,13 +219,9 @@ export default function Bookings() {
       {message && (
         <div
           role="status"
-          className="toast"
-          style={
-            message.includes("saved")
-              ? { background: "#2e9260", borderRadius: 12 }
-              : {}
-          }
+          className={message.includes("saved") ? "toast row saved" : "toast"}
         >
+          {message.includes("saved") && <Check size={16} />}
           {message}
         </div>
       )}

@@ -298,3 +298,77 @@
     padding: 16px;
   }
 }
+.slotDraft {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.slotDraft .editor {
+  width: fit-content;
+  max-width: 100%;
+}
+.settingsTabs {
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  align-self: start;
+  gap: 4px;
+  max-width: 100%;
+}
+.settingsTabs button {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.settingsTabs [aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  font-weight: 600;
+}
+.tools .btn[aria-busy="true"] {
+  background: var(--text);
+  color: white;
+}
+dialog.unsaved {
+  width: min(440px, 94vw);
+  padding: 24px;
+  border-radius: 18px;
+  box-shadow: 0 12px 36px #0003;
+}
+.unsaved .stack {
+  gap: 14px;
+}
+.unsaved h2 {
+  font-size: 18px;
+  line-height: 23px;
+  font-weight: 600;
+}
+.unsaved p {
+  line-height: 21px;
+}
+.unsaved .row {
+  gap: 10px;
+}
+.unsaved .btn {
+  min-height: 42px;
+  font-size: 14px;
+  padding-inline: 6px;
+}
+.unsaved .stack > button {
+  font-size: 13px;
+  color: var(--text);
+}
+.toast.saved {
+  background: #2e9260;
+  border-radius: 12px;
+  padding: 12px 16px;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+@media (max-width: 380px) {
+  .settingsTabs button {
+    padding-inline: 12px;
+  }
+}
