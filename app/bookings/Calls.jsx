@@ -82,13 +82,15 @@ export function useCalls() {
         ? "live"
         : minutes <= 10
           ? "soon"
-          : "later";
+          : minutes <= 30
+            ? "early"
+            : "later";
   const countdown =
     minutes > 60
       ? Math.floor(minutes / 60) + "h " + (minutes % 60) + "m"
       : minutes + " min";
   useEffect(() => {
-    alert(phase === "soon" || phase === "live");
+    alert(["early", "soon", "live"].includes(phase));
     if (phase === "ended") join(false);
   }, [phase]);
   function update(changes) {
@@ -113,14 +115,20 @@ export function Reminder({ model }) {
     live = phase === "live";
   const [snooze, remind] = useState(null);
   useEffect(() => {
-    if (live || lobby) {
+    if (live || lobby || phase === "ended") {
       remind(null);
       return;
     }
     if (!snooze) return;
-    const timer = setTimeout(() => alert(true), 300000);
+    const timer = setTimeout(
+      () => {
+        remind(null);
+        alert(true);
+      },
+      Math.max(0, snooze + 300000 - Date.now()),
+    );
     return () => clearTimeout(timer);
-  }, [snooze, live, lobby, alert]);
+  }, [snooze, live, lobby, alert, phase]);
   if (records[2]?.status === "cancelled" || phase === "ended") return null;
   if (lobby)
     return (
@@ -135,19 +143,30 @@ export function Reminder({ model }) {
     );
   if (!notice) return null;
   return (
-    <section className="panel stack reminder">
-      <div className="between">
-        <small className={live ? "error" : ""}>
-          {live ? "● LIVE NOW" : "STARTS IN " + minutes + " MIN"}
-        </small>
-        <button onClick={() => alert(false)}>✕</button>
+    <section className="panel stack reminder" aria-label="Call reminder">
+      <div className="reminderHeader">
+        {avatar(calls[2])}
+        <div aria-live="polite">
+          <small className={live ? "error" : ""}>
+            {live ? "● LIVE NOW" : "STARTS IN " + minutes + " MIN"}
+          </small>
+          <h3>
+            {live
+              ? "Kabir is waiting — your call has started"
+              : "Your call with Kabir is coming up"}
+          </h3>
+          <p>Kabir Singh · Video · 30 min</p>
+        </div>
+        <button
+          aria-label="Close reminder"
+          onClick={() => {
+            remind(null);
+            alert(false);
+          }}
+        >
+          ✕
+        </button>
       </div>
-      <h3>
-        {live
-          ? "Kabir is waiting — your call has started"
-          : "Your call with Kabir is coming up"}
-      </h3>
-      <p>Kabir Singh · Video · 30 min</p>
       <div className="row">
         <button
           className="btn light"
@@ -160,12 +179,13 @@ export function Reminder({ model }) {
         </button>
         <button
           className={"btn " + (live ? "red" : "")}
+          disabled={phase === "early"}
           onClick={() => {
             alert(false);
             join(true);
           }}
         >
-          {live ? "Join now" : "Open lobby"}
+          <VideoCamera size={14} /> {live ? "Join now" : "Open lobby"}
         </button>
       </div>
     </section>
@@ -277,7 +297,7 @@ export default function Calls({ model, manage, toast }) {
       .sort((a, b) => a.date - b.date);
   const close = () => open(""),
     live = phase === "live",
-    ready = phase !== "later",
+    ready = phase === "soon" || live,
     next = upcoming[0];
   function act(c, status, extra) {
     update({ [c.id]: { status, ...extra } });

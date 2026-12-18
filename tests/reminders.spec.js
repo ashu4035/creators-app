@@ -1,14 +1,38 @@
 const { test, expect } = require("@playwright/test");
+test("dashboard loading keeps the call reminder available", async ({
+  page,
+}, info) => {
+  const now = new Date("2026-10-05T15:50:00Z");
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(new Date(now.getTime() + 10000));
+  await page.goto("/bookings?call=soon#availability");
+  await expect(page.getByLabel("Loading dashboard")).toBeVisible();
+  await expect(page.getByText("Open lobby")).toBeEnabled();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: info.outputPath("loading.png") });
+  await page.clock.fastForward(800);
+  await expect(page.getByText("Weekly hours")).toBeVisible();
+  await page.getByLabel("Close reminder").click();
+  await page.getByLabel("Sunday").click();
+  await page.getByRole("button", { name: "Pricing", exact: true }).click();
+  await expect(page.getByText("Stay on Availability")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("switch.png") });
+});
 test("call reminder follows the ten-minute window across dashboard pages", async ({
   page,
 }) => {
   await page.clock.install();
   await page.goto("/bookings#availability");
   await expect(page.getByText("Weekly hours")).toBeVisible();
-  await page.clock.fastForward(124 * 60000);
+  await page.clock.fastForward(105 * 60000);
+  await expect(page.getByText("STARTS IN 30 MIN")).toBeVisible();
+  await expect(page.getByText("Open lobby")).toBeDisabled();
+  await page.getByLabel("Close reminder").click();
+  await page.clock.fastForward(19 * 60000);
   await expect(page.locator(".reminder")).toHaveCount(0);
   await page.clock.fastForward(60000);
   await expect(page.getByText("STARTS IN 10 MIN")).toBeVisible();
+  await expect(page.getByText("Open lobby")).toBeEnabled();
   await page.getByText("Remind me in 5 min").click();
   await page.locator(".availability > .back").click();
   await expect(page.locator(".request .callInitial")).toHaveText(["P", "R"]);
