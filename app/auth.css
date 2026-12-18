@@ -80,6 +80,7 @@
 }
 .card footer a {
   height: 42px;
+  gap: 10px;
   background: #fafaf8;
   color: var(--text);
 }
