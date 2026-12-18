@@ -3,13 +3,11 @@ import { Calendar } from "@phosphor-icons/react/dist/csr/Calendar";
 import { Clock } from "@phosphor-icons/react/dist/csr/Clock";
 import { VideoCamera } from "@phosphor-icons/react/dist/csr/VideoCamera";
 import { Phone } from "@phosphor-icons/react/dist/csr/Phone";
-import { ChartLineUp } from "@phosphor-icons/react/dist/csr/ChartLineUp";
+import { TrendUp } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { Broadcast } from "@phosphor-icons/react/dist/csr/Broadcast";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { DotsThree } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { Sparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
-import { Users } from "@phosphor-icons/react/dist/csr/Users";
 import Modal from "../Modal";
 import "./calls.css";
 const fixtures = [
@@ -320,21 +318,23 @@ export default function Calls({ model, manage, toast }) {
         </button>
       </header>
       <div className="stats">
-        {[Broadcast, VideoCamera, Phone, Users].map((Icon, i) => (
-          <section className="panel" key={i}>
-            <div className="row">
-              <Icon size={20} />
-              <div>
-                Total{" "}
-                {["live streams", "video calls", "audio calls", "bookings"][i]}
-                <h3>1,000</h3>
+        {["live streams", "video calls", "audio calls", "bookings"].map(
+          (label) => (
+            <section className="panel" key={label}>
+              <div className="row">
+                <Broadcast size={19} aria-hidden="true" />
+                <div>
+                  Total {label}
+                  <h3>1,000</h3>
+                </div>
               </div>
-            </div>
-            <span>
-              <ArrowUpRight /> +12 from last week
-            </span>
-          </section>
-        ))}
+              <span>
+                <TrendUp size={17} aria-hidden="true" /> <strong>+12</strong>{" "}
+                from last week
+              </span>
+            </section>
+          ),
+        )}
       </div>
       <div className="split">
         <div className="stack">
