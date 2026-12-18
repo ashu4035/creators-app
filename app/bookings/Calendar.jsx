@@ -1,5 +1,11 @@
 import { useState } from "react";
 import Modal from "../Modal";
+import { Calendar as CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { Warning } from "@phosphor-icons/react/dist/csr/Warning";
+import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { X } from "@phosphor-icons/react/dist/csr/X";
+const demoToday = Date.UTC(2026, 9, 12);
 const day = 86400000;
 const format = (t) =>
   new Date(t).toLocaleDateString("en-US", {
@@ -41,20 +47,30 @@ export default function Calendar({ blocks, add, close }) {
     ([n]) => start <= Date.UTC(2026, 9, n) && Date.UTC(2026, 9, n) <= until,
   );
   return (
-    <Modal className="wide" label="Add unavailable days" close={close}>
-      <div className="between">
-        <h2>Add unavailable days</h2>
-        <button aria-label="Close" onClick={close}>
-          ✕
-        </button>
-      </div>
-      <p>
-        Pick the days you’re not available. No one can book you on these days.
-      </p>
+    <Modal
+      className="wide daysDialog"
+      label="Add unavailable days"
+      close={close}
+    >
+      <header>
+        <div className="between">
+          <h2>Add unavailable days</h2>
+          <button aria-label="Close" onClick={close}>
+            <X size={18} />
+          </button>
+        </div>
+        <p>
+          Pick the days you’re not available. No one can book you on these days.
+        </p>
+      </header>
       <section className="panel">
         <div className="between">
-          <button aria-label="Previous month" onClick={() => move(month - 1)}>
-            ‹
+          <button
+            aria-label="Previous month"
+            disabled={first <= demoToday}
+            onClick={() => move(month - 1)}
+          >
+            <CaretLeft size={14} />
           </button>
           <b>
             {new Date(first).toLocaleDateString("en-US", {
@@ -64,7 +80,7 @@ export default function Calendar({ blocks, add, close }) {
             })}
           </b>
           <button aria-label="Next month" onClick={() => move(month + 1)}>
-            ›
+            <CaretRight size={14} />
           </button>
         </div>
         <div className="calendar">
@@ -77,7 +93,12 @@ export default function Calendar({ blocks, add, close }) {
               <button
                 key={t}
                 style={i ? {} : { gridColumn: offset + 1 }}
-                disabled={blocks.some((b) => b.start <= t && b.end >= t)}
+                disabled={
+                  t < demoToday ||
+                  blocks.some((b) => b.start <= t && b.end >= t)
+                }
+                data-start={t === start}
+                data-end={t === until}
                 aria-pressed={t >= start && t <= until}
                 onClick={() => {
                   if (!start || end || t < start) {
@@ -91,16 +112,20 @@ export default function Calendar({ blocks, add, close }) {
             );
           })}
         </div>
-        {blocks.map((b) => (
-          <p key={b.start}>
-            {dates(b)} is already unavailable ({b.note})
-          </p>
-        ))}
+        {blocks
+          .filter((b) => b.start < last && b.end >= first)
+          .map((b) => (
+            <p key={b.start}>
+              {dates(b)} is already unavailable ({b.note})
+            </p>
+          ))}
       </section>
       {start && (
-        <b className="note">
-          {format(start)} – {format(until)} · {(until - start) / day + 1} days
-          unavailable
+        <b className="note row" aria-live="polite">
+          <CalendarIcon size={14} />
+          {format(start)}
+          {until !== start && " – " + format(until)} ·{" "}
+          {(until - start) / day + 1} {until === start ? "day unavailable" : "days unavailable"}
         </b>
       )}
       {overlaps && (
@@ -116,15 +141,21 @@ export default function Calendar({ blocks, add, close }) {
         />
       </label>
       {!!conflicts.length && (
-        <section className="warning">
-          <b>{conflicts.length} calls already booked</b>
+        <section className="warning stack" aria-live="polite">
+          <b className="row">
+            <Warning size={15} />
+            {conflicts.length} booked{" "}
+            {conflicts.length === 1 ? "call falls" : "calls fall"} on these days
+          </b>
           {conflicts.map(([n, name, time]) => (
             <p key={n}>
-              {name} · {format(Date.UTC(2026, 9, n))} · {time}
+              <strong>{name}</strong> {format(Date.UTC(2026, 9, n))} · {time}
             </p>
           ))}
-          These calls stay booked. If you can’t make one, cancel it from
-          Upcoming — they’ll get your booking link to pick another time.
+          <div>
+            These calls stay booked. If you can’t make one, cancel it from
+            Upcoming — they’ll get your booking link to pick another time.
+          </div>
         </section>
       )}
       <div className="row end">
