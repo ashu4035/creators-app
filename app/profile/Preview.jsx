@@ -1,3 +1,4 @@
+import "./preview.css";
 import { useState } from "react";
 import "@fontsource-variable/figtree/index.css";
 import "@fontsource-variable/dm-sans/index.css";
@@ -144,3 +145,4 @@ export default function Preview({ name, user, photo }) {
     </main>
   );
 }
+

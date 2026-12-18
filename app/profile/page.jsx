@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { Image as ImageIcon } from "@phosphor-icons/react/dist/csr/Image";
+import { useRef, useEffect, useState } from "react";
 import Cropper from "react-easy-crop";
 import Modal from "../Modal";
 import Preview from "./Preview";
@@ -7,9 +8,18 @@ import "../auth.css";
 import "./profile.css";
 function Crop({ source, close, save }) {
   const [crop, move] = useState({ x: 0, y: 0 }),
-    [zoom, scale] = useState(1),
+    [zoom, scale] = useState(1.5),
     [area, select] = useState(),
     [error, fail] = useState(false);
+  const frame = useRef(null);
+  const [diameter, resize] = useState(0);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) =>
+      resize(Math.round((entry.contentRect.width * 280) / 376)),
+    );
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
   async function finish() {
     try {
       const img = new Image();
@@ -40,29 +50,37 @@ function Crop({ source, close, save }) {
     <Modal className="crop" label="Crop your photo" close={close}>
       <h2>Crop your photo</h2>
       <p>For best results, use a PNG or JPG image at least 300 × 300px.</p>
-      <div className="canvas">
-        <Cropper
-          image={source}
-          crop={crop}
-          zoom={zoom}
-          aspect={1}
-          cropShape="round"
-          showGrid={false}
-          onCropChange={move}
-          onZoomChange={scale}
-          onCropComplete={(_, pixels) => select(pixels)}
-          onMediaError={() => fail(true)}
-        />
+      <div className="canvas" ref={frame}>
+        {diameter > 0 && (
+          <Cropper
+            objectFit="cover"
+            cropSize={{ width: diameter, height: diameter }}
+            image={source}
+            crop={crop}
+            zoom={zoom}
+            aspect={1}
+            cropShape="round"
+            showGrid={false}
+            onCropChange={move}
+            onZoomChange={scale}
+            onCropComplete={(_, pixels) => select(pixels)}
+            onMediaError={() => fail(true)}
+          />
+        )}
       </div>
-      <input
-        aria-label="Zoom"
-        type="range"
-        min="1"
-        max="3"
-        step=".01"
-        value={zoom}
-        onChange={(e) => scale(+e.target.value)}
-      />
+      <div className="zoomRow">
+        <ImageIcon size={16} />
+        <input
+          aria-label="Zoom"
+          type="range"
+          min="1"
+          max="3"
+          step=".01"
+          value={zoom}
+          onChange={(e) => scale(+e.target.value)}
+        />
+        <ImageIcon size={20} />
+      </div>
       {error && (
         <small className="error">
           Upload failed. Please try another photo.
