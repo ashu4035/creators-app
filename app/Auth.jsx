@@ -53,6 +53,10 @@ export default function Auth({ close }) {
         contact.trim().toLowerCase() !== "aanya@example.com"
       ) {
         const email = contact.trim().toLowerCase();
+        if (step === "reset") {
+          await api("forgot", { email });
+          return go("inbox");
+        }
         if (start)
           return go(
             (await api("lookup", { email })).exists ? "login" : "signup",
@@ -159,7 +163,7 @@ export default function Auth({ close }) {
                       : inbox
                         ? "login"
                         : step === "reset"
-                          ? "inbox"
+                          ? "login"
                           : "email",
                   )
                 }
@@ -184,9 +188,11 @@ export default function Auth({ close }) {
                       : signup
                         ? "You're creating a new Creators.app account."
                         : inbox
-                          ? "We've sent a password reset link to " +
-                            contact +
-                            "."
+                          ? contact.toLowerCase() === "aanya@example.com"
+                            ? "Demo preview only. No email was sent."
+                            : "Look for a password reset link at " +
+                              contact +
+                              ". It expires in 15 minutes."
                           : "We'll send a reset link to the email above."}
                 </p>
               </div>
@@ -245,10 +251,13 @@ export default function Auth({ close }) {
             <button
               className="forgot"
               type="button"
+              disabled={busy}
               onClick={() =>
-                contact.toLowerCase() === "aanya@example.com"
-                  ? go("inbox")
-                  : fail("Password recovery email is not configured.")
+                go(
+                  contact.toLowerCase() === "aanya@example.com"
+                    ? "inbox"
+                    : "reset",
+                )
               }
             >
               Forgot password?
@@ -279,19 +288,21 @@ export default function Auth({ close }) {
                   : (login || signup) && !value)
             }
           >
-            {phone
-              ? "Send Code"
-              : start
-                ? "Continue with Email"
-                : otp
-                  ? "Verify"
-                  : login
-                    ? "Log In"
-                    : signup
-                      ? "Create Account"
-                      : inbox
-                        ? "Back to Log In"
-                        : "Send Reset Link"}
+            {busy && step === "reset"
+              ? "Sending…"
+              : phone
+                ? "Send Code"
+                : start
+                  ? "Continue with Email"
+                  : otp
+                    ? "Verify"
+                    : login
+                      ? "Log In"
+                      : signup
+                        ? "Create Account"
+                        : inbox
+                          ? "Back to Log In"
+                          : "Send Reset Link"}
           </button>
           {inbox && (
             <small>
@@ -305,17 +316,43 @@ export default function Auth({ close }) {
         {step === "email" && (
           <footer className="stack">
             <a href="/profile" className="btn light">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 18 18">
-                <path fill="#4285F4" d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.258h2.909c1.702-1.567 2.683-3.875 2.683-6.614Z" />
-                <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.181l-2.909-2.258c-.806.54-1.836.859-3.047.859-2.344 0-4.328-1.583-5.036-3.71H.957v2.332A9 9 0 0 0 9 18Z" />
-                <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A9 9 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z" />
-                <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.346l2.582-2.581C13.463.892 11.426 0 9 0A9 9 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z" />
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 18 18"
+              >
+                <path
+                  fill="#4285F4"
+                  d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.258h2.909c1.702-1.567 2.683-3.875 2.683-6.614Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M9 18c2.43 0 4.467-.806 5.956-2.181l-2.909-2.258c-.806.54-1.836.859-3.047.859-2.344 0-4.328-1.583-5.036-3.71H.957v2.332A9 9 0 0 0 9 18Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A9 9 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M9 3.58c1.321 0 2.508.454 3.44 1.346l2.582-2.581C13.463.892 11.426 0 9 0A9 9 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z"
+                />
               </svg>
               Sign in with Google (demo)
             </a>
             <a href="/profile" className="btn light">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#000">
-                <path d="M17.05 12.536c-.028-3.033 2.48-4.51 2.596-4.58-1.42-2.073-3.623-2.356-4.396-2.378-1.85-.195-3.644 1.107-4.586 1.107-.96 0-2.41-1.088-3.972-1.056-2.01.031-3.89 1.195-4.921 3.003-2.128 3.686-.541 9.103 1.498 12.082 1.02 1.46 2.21 3.09 3.77 3.033 1.526-.063 2.096-.974 3.938-.974 1.827 0 2.363.974 3.956.937 1.64-.026 2.673-1.466 3.658-2.94 1.178-1.674 1.65-3.326 1.669-3.41-.038-.013-3.181-1.213-3.21-4.824ZM14.04 3.616C14.86 2.588 15.422 1.19 15.266 0c-1.188.052-2.676.822-3.531 1.827-.757.885-1.435 2.336-1.26 3.51 1.336.097 2.708-.661 3.565-1.721Z" transform="translate(1.5 0)" />
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="#000"
+              >
+                <path
+                  d="M17.05 12.536c-.028-3.033 2.48-4.51 2.596-4.58-1.42-2.073-3.623-2.356-4.396-2.378-1.85-.195-3.644 1.107-4.586 1.107-.96 0-2.41-1.088-3.972-1.056-2.01.031-3.89 1.195-4.921 3.003-2.128 3.686-.541 9.103 1.498 12.082 1.02 1.46 2.21 3.09 3.77 3.033 1.526-.063 2.096-.974 3.938-.974 1.827 0 2.363.974 3.956.937 1.64-.026 2.673-1.466 3.658-2.94 1.178-1.674 1.65-3.326 1.669-3.41-.038-.013-3.181-1.213-3.21-4.824ZM14.04 3.616C14.86 2.588 15.422 1.19 15.266 0c-1.188.052-2.676.822-3.531 1.827-.757.885-1.435 2.336-1.26 3.51 1.336.097 2.708-.661 3.565-1.721Z"
+                  transform="translate(1.5 0)"
+                />
               </svg>
               Sign in with Apple (demo)
             </a>

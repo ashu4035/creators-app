@@ -28,7 +28,9 @@ Use test information only. Your profile name, username, photo and available time
 
 Registered accounts use scrypt password hashes and seven-day HTTP-only sessions. A new login replaces the previous session. Vercel uses a private Blob store via BLOB_READ_WRITE_TOKEN with conditional writes per account. Local runs without this variable use process memory and reset on server restart. Use a dedicated test store or local memory for tests.
 
-The sample account, mobile code, social buttons, password recovery and unsigned dashboard are design demonstrations. Demo data uses localStorage. The live account flow does not deliver email or SMS, collect payments, issue refunds or synchronize external calendars. Jitsi is an external meeting service. Identity verification, abuse controls and production-scale storage are outside this interview build.
+Registered accounts use one-time password reset links that expire after 15 minutes. Set RESEND_API_KEY and RESET_FROM (a sender on a verified Resend domain) in Vercel production settings and redeploy. Keep credentials out of Git. Without these settings, the reset screen reports that email is unavailable.
+
+The sample account and its recovery flow, mobile code, social buttons and unsigned dashboard are design demonstrations. Demo data uses localStorage. The live account flow does not deliver SMS, collect payments, issue refunds or synchronize external calendars. Jitsi is an external meeting service. Identity verification, abuse controls and production-scale storage are outside this interview build.
 
 The website preview illustrates a subset of the sample feed. The dedicated Pricing editor and responsive layouts are inferred from the desktop designs. Unrelated dashboard modules are outside the assignment.
 

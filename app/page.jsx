@@ -1,9 +1,13 @@
 "use client";
 import "./landing/landing.css";
 import Auth from "./Auth";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 export default function Landing() {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("signin") === "1")
+      setOpen(true);
+  }, []);
   function login() {
     setOpen(true);
   }

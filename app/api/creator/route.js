@@ -3,6 +3,7 @@ import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { NextResponse } from "next/server";
 import { slots } from "../../slots";
+import { requestReset, resetPassword } from "./recovery.mjs";
 const hash = (x) => createHash("sha256").update(x).digest("hex");
 const random = () => randomBytes(32).toString("hex");
 const scope = (globalThis.creatorStore ??= new Map());
@@ -73,21 +74,44 @@ export async function POST(req) {
       user,
       request,
       changes,
+      resetKey,
     } = await req.json();
     const token = req.cookies.get("creator_session")?.value || "";
-    const auth = ["login", "signup", "lookup"].includes(action);
+    const auth = ["login", "signup", "lookup", "forgot"].includes(action);
+    const resetting = action === "resetPassword";
+    if (
+      resetting &&
+      (typeof resetKey !== "string" ||
+        !/^[a-f0-9]{64}\.[a-f0-9]{64}$/.test(resetKey))
+    )
+      return error("Invalid reset link. Please request another.");
     const guest = ["public", "request", "status"].includes(action);
     if (auth && !validEmail(email)) return error("Invalid email");
     if (guest && !validUser(user)) return error("Invalid creator");
-    const id = auth
-      ? hash(email.trim().toLowerCase())
-      : guest
-        ? (await read("names/" + user + ".json")).data?.id
-        : token.split(".")[0];
+    const id = resetting
+      ? resetKey.split(".")[0]
+      : auth
+        ? hash(email.trim().toLowerCase())
+        : guest
+          ? (await read("names/" + user + ".json")).data?.id
+          : token.split(".")[0];
     if (!id || !/^[0-9a-f]{64}$/.test(id))
       return guest ? error("Unknown creator", 404) : json(null);
     const key = "accounts/" + id + ".json";
     const { data: a, etag } = await read(key);
+    const save = (value) => write(key, value, etag);
+    if (action === "forgot" || resetting) {
+      const issue = resetting
+        ? await resetPassword(
+            a,
+            resetKey.split(".")[1],
+            password,
+            save,
+            promisify(scrypt),
+          )
+        : await requestReset(a, id, save);
+      return issue ? error(issue) : json({ ok: true });
+    }
     for (const b of a?.bookings || []) {
       if (
         b.status === "pending" &&
