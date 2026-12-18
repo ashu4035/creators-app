@@ -574,73 +574,81 @@ export default function Calls({ model, manage, toast }) {
       </div>
       {modal === "details" && (
         <Modal label="Call details" className="drawer" close={close}>
-          <div className="detailHeader">
-            {avatar(current)}
-            <div>
-              <h2>{current.name}</h2>
-              {current.handle && (
-                <p>
-                  {current.email ||
-                    "@" + current.handle + " · Fan since Aug 2026"}
-                </p>
-              )}
-              {current.history && (
-                <div className="detailTags">
-                  <span className="pill">{current.history}</span>
-                  {pending.some((b) => b.id === current.id) && (
-                    <Deadline hours={current.expiry} />
+          {(dismiss) => (
+            <>
+              <div className="detailHeader">
+                {avatar(current)}
+                <div>
+                  <h2>{current.name}</h2>
+                  {current.handle && (
+                    <p>
+                      {current.email ||
+                        "@" + current.handle + " · Fan since Aug 2026"}
+                    </p>
+                  )}
+                  {current.history && (
+                    <div className="detailTags">
+                      <span className="pill">{current.history}</span>
+                      {pending.some((b) => b.id === current.id) && (
+                        <Deadline hours={current.expiry} />
+                      )}
+                    </div>
                   )}
                 </div>
+                <button aria-label="Close" onClick={dismiss}>
+                  ✕
+                </button>
+              </div>
+              {[
+                [
+                  "Call",
+                  current.kind.replace(" ·", " call ·"),
+                  (current.type ?? current.id % 2) ? Phone : VideoCamera,
+                ],
+                [
+                  "When",
+                  current.when + " " + (current.zone || "IST"),
+                  Calendar,
+                ],
+                [
+                  "Payment",
+                  current.price + (model.items ? " · Not collected" : " paid"),
+                  CreditCard,
+                ],
+              ].map(([key, text, Icon]) => (
+                <div className="detailField" key={key}>
+                  <Icon size={16} />
+                  <div>
+                    <p>{key}</p>
+                    <b>{text}</b>
+                    {key === "When" &&
+                      current.id === 0 &&
+                      pending.some((b) => b.id === current.id) && (
+                        <p>
+                          1 other request for this time — the first one you
+                          accept gets the slot
+                        </p>
+                      )}
+                    {key === "Payment" &&
+                      !model.items &&
+                      pending.some((b) => b.id === current.id) && (
+                        <p>
+                          Held safely until you accept. Refunded to{" "}
+                          {current.first} automatically if you decline.
+                        </p>
+                      )}
+                  </div>
+                </div>
+              ))}
+              {pending.some((b) => b.id === current.id) && (
+                <>
+                  <div className="note">
+                    Message from {current.first}
+                    <p>“{current.message}”</p>
+                  </div>
+                  {actions(current)}
+                </>
               )}
-            </div>
-            <button aria-label="Close" onClick={close}>
-              ✕
-            </button>
-          </div>
-          {[
-            [
-              "Call",
-              current.kind.replace(" ·", " call ·"),
-              (current.type ?? current.id % 2) ? Phone : VideoCamera,
-            ],
-            ["When", current.when + " " + (current.zone || "IST"), Calendar],
-            [
-              "Payment",
-              current.price + (model.items ? " · Not collected" : " paid"),
-              CreditCard,
-            ],
-          ].map(([key, text, Icon]) => (
-            <div className="detailField" key={key}>
-              <Icon size={16} />
-              <div>
-                <p>{key}</p>
-                <b>{text}</b>
-                {key === "When" &&
-                  current.id === 0 &&
-                  pending.some((b) => b.id === current.id) && (
-                    <p>
-                      1 other request for this time — the first one you accept
-                      gets the slot
-                    </p>
-                  )}
-                {key === "Payment" &&
-                  !model.items &&
-                  pending.some((b) => b.id === current.id) && (
-                    <p>
-                      Held safely until you accept. Refunded to {current.first}{" "}
-                      automatically if you decline.
-                    </p>
-                  )}
-              </div>
-            </div>
-          ))}
-          {pending.some((b) => b.id === current.id) && (
-            <>
-              <div className="note">
-                Message from {current.first}
-                <p>“{current.message}”</p>
-              </div>
-              {actions(current)}
             </>
           )}
         </Modal>

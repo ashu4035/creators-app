@@ -60,17 +60,20 @@ export function Shell({ children, navigate, toast, account }) {
   }
   return (
     <div className="dashboard">
-      <button className="mobile row" onClick={() => toggle(true)}>
+      <button
+        className="mobile row"
+        aria-expanded={open}
+        onClick={() => toggle(true)}
+      >
         <List size={24} />
         Creators.app
       </button>
-      {open && (
-        <button
-          className="shade"
-          aria-label="Close navigation"
-          onClick={() => toggle(false)}
-        />
-      )}
+      <button
+        className={open ? "shade open" : "shade"}
+        aria-label="Close navigation"
+        disabled={!open}
+        onClick={() => toggle(false)}
+      />
       <aside className={open ? "open" : ""}>
         <div className="row logo">
           <i />
