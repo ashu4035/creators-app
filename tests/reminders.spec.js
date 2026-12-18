@@ -28,4 +28,24 @@ test("call reminder follows the ten-minute window across dashboard pages", async
   ).toBeVisible();
   await page.clock.fastForward(5 * 60000);
   await expect(page.getByText(/LIVE NOW/)).toBeVisible();
+  await page.clock.fastForward(2 * 60000);
+  await page.screenshot({
+    path: test.info().outputPath("popup.png"),
+    fullPage: true,
+  });
+  await page.getByText("Dismiss").click();
+  await expect(page.getByText("Started 2 min ago")).toBeVisible();
+  await expect(page.locator(".liveBadge")).toBeVisible();
+  const buttons = page.getByRole("button", { name: "Join now" });
+  await expect(buttons).toHaveCount(2);
+  for (const button of await buttons.all()) {
+    await expect(button).toHaveCSS("background-color", "rgb(217, 72, 72)");
+  }
+  await page.screenshot({
+    path: test.info().outputPath("live.png"),
+    fullPage: true,
+  });
+  const card = await page.locator(".ai").boundingBox();
+  const icon = await page.locator(".ai button svg").boundingBox();
+  expect(icon.x + icon.width).toBeLessThanOrEqual(card.x + card.width - 15);
 });

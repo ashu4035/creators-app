@@ -213,8 +213,23 @@
 .ai {
   padding: 14px 16px;
 }
-.ai button {
+.more .liveBadge {
+  background: #ffebeb;
+  color: #c53333;
+  align-self: center;
   white-space: nowrap;
+}
+.ai button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  white-space: nowrap;
+}
+.ai > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .red {
   background: #d94848;

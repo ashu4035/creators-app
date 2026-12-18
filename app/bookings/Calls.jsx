@@ -411,6 +411,9 @@ export default function Calls({ model, manage, toast }) {
                       <Clock /> Starts in {countdown}
                     </span>
                   )}
+                  {c.id === 2 && live && (
+                    <span className="pill liveBadge">● Live</span>
+                  )}
                   {c.id === 2 && ready ? (
                     <button
                       className={"btn " + (live ? "red" : "")}
@@ -450,7 +453,9 @@ export default function Calls({ model, manage, toast }) {
           {next && (
             <section className="panel stack next">
               <div className="between">
-                <span className="nextLabel">Next call</span>
+                <span className="nextLabel">
+                  {next.id === 2 && live ? "Live now" : "Next call"}
+                </span>
                 <span>
                   {next.id === 2
                     ? live
@@ -479,17 +484,19 @@ export default function Calls({ model, manage, toast }) {
                 {next.id === 2 && live ? "Join now" : "Join call"}
               </button>
               <small>
-                {next.id === 2 && ready
-                  ? "Check your camera and mic in the lobby before Kabir joins."
-                  : "You can join 10 minutes before the call."}
+                {next.id === 2 && live
+                  ? "Kabir is waiting for you."
+                  : next.id === 2 && ready
+                    ? "Check your camera and mic in the lobby before Kabir joins."
+                    : "You can join 10 minutes before the call."}
               </small>
             </section>
           )}
           <div className="panel row ai">
-            <Sparkle />
-            Your AI agent spoke with 2 brands — Zomato and Lenskart
+            <Sparkle size={16} />
+            <span>Your AI agent spoke with 2 brands — Zomato and Lenskart</span>
             <button onClick={() => open("brands")}>
-              View all <CaretRight />
+              View all <CaretRight size={12} />
             </button>
           </div>
         </div>
