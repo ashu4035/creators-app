@@ -64,8 +64,7 @@
   line-height: 22px;
   pointer-events: none;
 }
-.profile .btn:enabled,
-.actions button {
+.profile .btn:enabled {
   background: var(--purple);
 }
 .crop {

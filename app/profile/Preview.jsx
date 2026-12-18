@@ -42,7 +42,7 @@ export default function Preview({ name, user, photo, account, back }) {
       <h1>Here's your website</h1>
       <p>Preview and customize the look — you can always change this later.</p>
       <div className="builder">
-        <Site {...{ name, user, photo, font }} accent={palette[color]} />
+        <Site {...{ name, user, photo, font }} accent={palette[color]} editProfile={back} />
         <div className="stack">
           <section className="panel stack">
             <h2>Make it yours</h2>
@@ -96,7 +96,6 @@ export default function Preview({ name, user, photo, account, back }) {
           <button className="btn light" disabled={busy} onClick={finish}>
             Skip to Dashboard
           </button>
-          <button onClick={back}>Edit profile</button>
         </div>
       </div>
     </main>

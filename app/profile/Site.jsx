@@ -55,7 +55,7 @@ function Plans() {
     </div>
   );
 }
-export default function Site({ user, name, photo, font, accent }) {
+export default function Site({ user, name, photo, font, accent, editProfile }) {
   const [filter, select] = useState("All"),
     [status, notify] = useState("");
   async function share() {
@@ -119,7 +119,9 @@ export default function Site({ user, name, photo, font, accent }) {
           <div>
             <section className="bio">
               <img className="cover" src="/cover.jpg" alt="Yoga at sunset" />
-              <img className="portrait" src={photo} alt="" />
+              <button className="portrait" title="Edit profile" aria-label="Edit profile" onClick={editProfile}>
+                <img src={photo} alt="" />
+              </button>
               <h2>
                 {name} <SealCheck size={9} />
               </h2>
