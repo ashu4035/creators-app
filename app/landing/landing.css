@@ -1,4 +1,5 @@
 .landing {
+  --gutter: clamp(16px, 3vw, 24px);
   text-align: center;
   background: #fafafa;
   min-height: 1396px;
@@ -51,6 +52,7 @@
   color: #444;
 }
 .landing #image {
+  width: calc(100% - 2 * var(--gutter));
   max-width: 1000px;
   margin: 20px auto;
   background: #d9d9d9;
@@ -95,11 +97,11 @@
 @media (max-width: 800px) {
   .landing header {
     justify-content: flex-end;
-    padding-inline: 12px;
+    padding-inline: var(--gutter);
   }
   .landing h1,
   .landing p {
-    padding-inline: 16px;
+    padding-inline: var(--gutter);
   }
   .access button {
     padding-inline: 10px;

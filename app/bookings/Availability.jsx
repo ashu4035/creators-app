@@ -49,10 +49,7 @@ export default function Availability({
         <ArrowLeft /> Bookings
       </button>
       <header className="between">
-        <div>
-          <h1>Availability &amp; pricing</h1>
-          <p>Set when people can book you, and what your calls cost.</p>
-        </div>
+        <SettingsHeading />
         <div className="row tools">
           <select
             aria-label="Timezone"
@@ -222,6 +219,15 @@ export default function Availability({
           }}
         />
       )}
+    </div>
+  );
+}
+
+export function SettingsHeading() {
+  return (
+    <div>
+      <h1>Availability &amp; pricing</h1>
+      <p>Set when people can book you, and what your calls cost.</p>
     </div>
   );
 }

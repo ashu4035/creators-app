@@ -10,34 +10,7 @@ import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { api } from "../client";
 import { useAccountCalls } from "./useAccountCalls";
 import Modal from "../Modal";
-function DashboardSkeleton({ name }) {
-  return (
-    <section
-      className="dashboardLoading"
-      aria-label="Loading dashboard"
-      aria-busy="true"
-    >
-      <h1>Good afternoon, {name}</h1>
-      <p>Here’s what’s happening with your page today.</p>
-      <div aria-hidden="true">
-        {[0, 1, 2, 3, 4, 5].map((id) => (
-          <div key={id}>
-            <i />
-            <i />
-            {id >= 4 && (
-              <>
-                <i />
-                <i />
-                <i />
-                <i />
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
+import DashboardSkeleton from "./DashboardSkeleton";
 export default function Bookings() {
   const demo = useCalls();
   const [account, setAccount] = useState(null),
@@ -47,7 +20,6 @@ export default function Bookings() {
     : "https://creator.link/aisha";
   const [page, route] = useState("intro"),
     [loading, setLoading] = useState(true),
-    [name, setName] = useState("Aanya"),
     [edit, setEdit] = useState(null),
     [saved, store] = useState(defaults),
     [data, set] = useState(defaults),
@@ -64,6 +36,10 @@ export default function Bookings() {
   useEffect(() => {
     let cancelled = false;
     async function init() {
+      const initial = location.hash.slice(1);
+      if (["availability", "pricing", "calls", "intro"].includes(initial))
+        route(initial);
+      else if (localStorage.getItem("schedule")) route("calls");
       const [a] = await Promise.all([
         api("me"),
         new Promise((r) => setTimeout(r, 750)),
@@ -87,9 +63,6 @@ export default function Bookings() {
             ? "calls"
             : "intro",
       );
-      const creator =
-        a?.profile || JSON.parse(localStorage.getItem("creator") || "null");
-      if (creator?.name) setName(creator.name.split(" ")[0]);
       setLoading(false);
     }
     init().catch(() =>
@@ -191,7 +164,7 @@ export default function Bookings() {
       {failure ? (
         <p role="alert">{failure}</p>
       ) : loading ? (
-        <DashboardSkeleton name={name} />
+        <DashboardSkeleton page={page} />
       ) : page === "intro" ? (
         <Intro setup={() => navigate("availability")} />
       ) : page === "calls" ? (
