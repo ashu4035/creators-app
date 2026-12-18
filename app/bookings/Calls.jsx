@@ -248,7 +248,11 @@ function Decline({ call, close, confirm }) {
   );
 }
 function avatar(c) {
-  return <img width="24" height="24" alt="" src={"/fan" + c.id + ".webp"} />;
+  return (
+    <span className="callInitial" aria-hidden="true">
+      {c.first[0].toUpperCase()}
+    </span>
+  );
 }
 export default function Calls({ model, manage, toast }) {
   const { records, update, phase, minutes, countdown, join, alert } = model;
@@ -446,7 +450,7 @@ export default function Calls({ model, manage, toast }) {
           {next && (
             <section className="panel stack next">
               <div className="between">
-                Next call
+                <span className="nextLabel">Next call</span>
                 <span>
                   {next.id === 2
                     ? live
@@ -458,7 +462,7 @@ export default function Calls({ model, manage, toast }) {
                 </span>
               </div>
               <div className="row">
-                <b className="avatar">{next.first[0]}</b>
+                {avatar(next)}
                 <div>
                   <h3>{next.name}</h3>
                   <p>
@@ -472,16 +476,10 @@ export default function Calls({ model, manage, toast }) {
                 disabled={next.id !== 2 || !ready}
                 onClick={enter}
               >
-                {next.id !== 2
-                  ? "Not open yet"
-                  : ready
-                    ? live
-                      ? "Join now"
-                      : "Join call"
-                    : "Opens at 3:50 PM"}
+                {next.id === 2 && live ? "Join now" : "Join call"}
               </button>
               <small>
-                {ready
+                {next.id === 2 && ready
                   ? "Check your camera and mic in the lobby before Kabir joins."
                   : "You can join 10 minutes before the call."}
               </small>
