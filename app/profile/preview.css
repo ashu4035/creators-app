@@ -339,18 +339,26 @@
   min-height: 154px;
 }
 .event small {
-  background: #ffffff24;
-  padding: 3px 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: white;
+  background: #17112dcc;
+  padding: 4px 7px;
   border-radius: 4px;
-  font-size: 6px;
+  font-size: 11px;
+  line-height: 14px;
   font-weight: 600;
 }
 .event small:before {
-  content: "● ";
-  color: #ff6666;
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff8585;
 }
 .event h3 {
-  margin: 58px 0 4px;
+  margin: 45px 0 4px;
   font-size: 11px;
   line-height: 14px;
 }

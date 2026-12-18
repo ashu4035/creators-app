@@ -37,7 +37,13 @@ test("new account through website preview", async ({ page }) => {
   await page.getByText("Members Only").click();
   await expect(page.locator(".gallery")).toHaveCount(0);
   await page.getByText("All", { exact: true }).click();
-  await page.getByText("Orange").click();
+  const badge = page.getByText("UPCOMING EVENT", { exact: true });
+  for (const color of ["Purple", "Charcoal", "Red", "Orange"]) {
+    await page.getByText(color, { exact: true }).click();
+    await expect(badge).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(badge).toHaveCSS("font-size", "11px");
+    await expect(badge).toHaveCSS("height", "22px");
+  }
   await fits(page);
   await page.getByText("Skip to Dashboard").click();
   await expect(page.getByText("Set up bookings")).toBeVisible();
