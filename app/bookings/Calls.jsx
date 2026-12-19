@@ -4,8 +4,7 @@ import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
 import { Clock } from "@phosphor-icons/react/dist/csr/Clock";
 import { VideoCamera } from "@phosphor-icons/react/dist/csr/VideoCamera";
 import { Phone } from "@phosphor-icons/react/dist/csr/Phone";
-import { TrendUp } from "@phosphor-icons/react/dist/csr/TrendUp";
-import { Broadcast } from "@phosphor-icons/react/dist/csr/Broadcast";
+import BookingStats from "./BookingStats";
 import { DotsThree } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { Sparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
@@ -362,47 +361,7 @@ export default function Calls({ model, manage, toast }) {
           Manage availability & Pricing
         </button>
       </header>
-      <div className="stats">
-        {["live streams", "video calls", "audio calls", "bookings"].map(
-          (label) => (
-            <section className="panel" key={label}>
-              <div className="row">
-                <Broadcast size={19} aria-hidden="true" />
-                <div>
-                  Total {label}
-                  <h3>
-                    {model.items
-                      ? calls.filter(
-                          (b) =>
-                            label === "bookings" ||
-                            (label === "video calls" && b.type === 0) ||
-                            (label === "audio calls" && b.type === 1),
-                        ).length
-                      : "1,000"}
-                  </h3>
-                </div>
-              </div>
-              <span>
-                {model.items ? (
-                  "Last 7 days · " +
-                  calls.filter(
-                    (b) =>
-                      b.created > Date.now() - 604800000 &&
-                      (label === "bookings" ||
-                        (label === "video calls" && !b.type) ||
-                        (label === "audio calls" && b.type)),
-                  ).length
-                ) : (
-                  <>
-                    <TrendUp size={17} aria-hidden="true" />{" "}
-                    <strong>+12</strong> from last week
-                  </>
-                )}
-              </span>
-            </section>
-          ),
-        )}
-      </div>
+      <BookingStats items={model.items} />
       <div className="split">
         <div className="stack">
           <button className="past" onClick={() => open("past")}>

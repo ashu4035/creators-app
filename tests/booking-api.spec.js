@@ -38,6 +38,9 @@ test("creator receives a guest request and confirms it across sessions", async (
   await post(page.request, "logout");
   await post(page.request, "login", { email, password });
   await page.goto("/bookings#calls");
+  await expect(page.locator(".stats h3")).toHaveText(["0", "1", "0", "1"]);
+  await expect(page.locator(".stats strong")).toHaveText(["+0", "+1", "+0", "+1"]);
+  await expect(page.locator(".stats span svg")).toHaveCount(4);
   await page.getByRole("button", { name: "Accept", exact: true }).click();
   await expect(page.locator(".upcoming")).toContainText("Test Guest");
   await fan.reload();

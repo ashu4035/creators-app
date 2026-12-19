@@ -57,6 +57,14 @@
 }
 .stats span svg {
   margin-inline: 2px;
+  flex-shrink: 0;
+}
+.stats .decrease svg,
+.stats .decrease strong {
+  color: #cf4141;
+}
+.stats .row svg {
+  flex-shrink: 0;
 }
 .calls .split {
   grid-template-columns: minmax(0, 1fr) 340px;
