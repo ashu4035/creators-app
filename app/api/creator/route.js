@@ -308,6 +308,7 @@ export async function POST(req) {
       }
     } else if (action !== "me") return error("Invalid action");
     if (action !== "me") await write(key, a, etag);
+    if (action === "profile") return json({ ok: true });
     return json({
       email: a.email,
       profile: a.profile,

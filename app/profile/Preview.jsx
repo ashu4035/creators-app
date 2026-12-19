@@ -1,6 +1,6 @@
 import "./preview.css";
 import { api } from "../client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "@fontsource-variable/figtree/index.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource-variable/urbanist/index.css";
@@ -18,32 +18,56 @@ export default function Preview({ name, user, photo, account, back }) {
   const [font, choose] = useState(account?.profile?.font || "Geist"),
     [color, tint] = useState(account?.profile?.color || "Purple");
   const [error, fail] = useState(""),
-    [busy, setBusy] = useState(false);
-  async function finish() {
-    if (account) {
-      setBusy(true);
-      try {
-        await api("profile", { profile: { name, user, photo, font, color } });
-        location.assign("/bookings");
-      } catch (e) {
-        fail(e.message);
-        setBusy(false);
-      }
-      return;
+    [busy, setBusy] = useState("");
+  useEffect(() => {
+    function restore(event) {
+      if (event.persisted) setBusy("");
     }
-    localStorage.setItem(
-      "creator",
-      JSON.stringify({ name, user, font, color }),
-    );
-    location.assign("/bookings");
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
+  async function finish(action) {
+    if (busy) return;
+    fail("");
+    setBusy(action);
+    try {
+      const profile = { name, user, photo, font, color };
+      if (account) {
+        if (
+          Object.keys(profile).some(
+            (key) => profile[key] !== account.profile?.[key],
+          )
+        ) {
+          await api("profile", { profile }, AbortSignal.timeout(20000));
+        }
+      } else {
+        localStorage.setItem(
+          "creator",
+          JSON.stringify({ name, user, font, color }),
+        );
+      }
+      setBusy("opening");
+      location.assign("/bookings");
+    } catch (e) {
+      fail(
+        e.name === "TimeoutError" || e instanceof TypeError
+          ? "We couldn’t confirm your save. Check your connection and try again."
+          : e.message,
+      );
+      setBusy("");
+    }
   }
   return (
     <main className="preview">
       <h1>Here's your website</h1>
       <p>Preview and customize the look — you can always change this later.</p>
       <div className="builder">
-        <Site {...{ name, user, photo, font }} accent={palette[color]} editProfile={back} />
-        <div className="stack">
+        <Site
+          {...{ name, user, photo, font }}
+          accent={palette[color]}
+          editProfile={back}
+        />
+        <div className="stack" inert={!!busy}>
           <section className="panel stack">
             <h2>Make it yours</h2>
             <p>Pick a look for your site. You can change this anytime.</p>Color
@@ -88,13 +112,25 @@ export default function Preview({ name, user, photo, account, back }) {
             </p>
           </section>
         </div>
-        <div className="row actions">
+        <div className="row actions" aria-live="polite">
           {error && <p role="alert">{error}</p>}
-          <button className="btn" disabled={busy} onClick={finish}>
-            Complete Building the Website
+          <button
+            className="btn"
+            disabled={!!busy}
+            onClick={() => finish("complete")}
+          >
+            {busy === "complete"
+              ? "Saving website…"
+              : busy === "opening"
+                ? "Opening dashboard…"
+                : "Complete Building the Website"}
           </button>
-          <button className="btn light" disabled={busy} onClick={finish}>
-            Skip to Dashboard
+          <button
+            className="btn light"
+            disabled={!!busy}
+            onClick={() => finish("skip")}
+          >
+            {busy === "skip" ? "Saving profile…" : "Skip to Dashboard"}
           </button>
         </div>
       </div>

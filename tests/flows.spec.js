@@ -46,6 +46,35 @@ test("new account through website preview", async ({ page }) => {
     await expect(badge).toHaveCSS("height", "13.5px");
   }
   await fits(page);
+  const complete = page.getByRole("button", {
+    name: "Complete Building the Website",
+  });
+  let rejectSave;
+  const pending = new Promise((resolve) => {
+    rejectSave = resolve;
+  });
+  await page.route(
+    "**/api/creator",
+    async (route) => {
+      await pending;
+      await route.abort();
+    },
+    { times: 1 },
+  );
+  await complete.click();
+  await expect(page.getByText("Saving website…")).toBeVisible();
+  rejectSave();
+  await expect(page.getByText(/Check your connection/)).toBeVisible();
+  await complete.click();
+  await expect(page).toHaveURL(/\/bookings/);
+  const saved = await page.request.post("/api/creator", {
+    data: { action: "me" },
+  });
+  expect((await saved.json()).profile).toMatchObject({
+    name: "Aanya Kapoor",
+    color: "Orange",
+  });
+  await page.goto("/profile");
   await page.getByText("Skip to Dashboard").click();
   await expect(page.getByText("Set up bookings")).toBeVisible();
 });
